@@ -1,0 +1,258 @@
+id: doc_extract-4b-general
+series: Document Intelligence
+title: "Document Intelligence: schema extraction for general documents on 4B models"
+category: Vision
+network: mainnet
+task: document_intelligence
+aliases: [document-extraction, schema-extraction, structured-extraction, extraction, json-extraction]
+timing:
+  epoch_blocks: 64799
+  commit_blocks: 7200
+  settle_margin: 50399
+handover: keep_previous
+
+evaluation:
+  mode: miner
+  profiles: [P1]
+  grader_type: pure_cpu
+  release:
+    inputs: window_open
+    labels: after_freeze_2
+  images:
+    engine: {image: "vllm/vllm-openai:v0.32.0", digest: "sha256:6ee133356d49ed24cee03dd0cda3d3980279a11c107ce3e752c89e76540f41c9"}
+    runner: {image: "ghcr.io/microtensor-io/runner:1", digest: "sha256:b750d5699633d8440a57ebe2ae92ac25291ad26a3d679bf383e95c9eb1e7e1fd"}
+    sandbox: {image: "ghcr.io/microtensor-io/sandbox:1", digest: "sha256:96662aebd4c327e16a9e308a92fb738be2b385e7a528761a74386c07e7a0fcc5"}
+    replayer: {image: "ghcr.io/microtensor-io/replayer:1", digest: "sha256:074d84c005abd6129c3bc958b494a28a8e109b392b5dae9c7c56fcfa0ddf355d"}
+    llama: {image: "ghcr.io/ggml-org/llama.cpp:server", digest: "sha256:43b3988c22c00faae3d04a8f6e3eba41403dff7c5f5952490599f1bcbdc6f3c2"}
+  spot_check: {min_calls: 80, validators_per_miner: 2, reference_calls: 10}
+  ban: {epochs: 3, confirmations: 2}
+  relay_allowance_micros: 5000000
+  computed_cost:
+    bytes_per_weight: {bf16: 2}
+    cap_units_per_item: 0
+
+purpose:
+  summary: >-
+    Teams need data out of documents in a fixed shape: invoice lines, statement rows, form
+    fields, filing figures. Today that means paying frontier prices per page and sending
+    sensitive records to outside APIs. This arena moves the work to a small model on one 24 GB
+    GPU: a document and a JSON Schema go in, and JSON that fills the schema comes out, with the
+    page and box for every value.
+  input: >-
+    One document of 1 to 20 page images rendered by the arena, a JSON Schema of up to 200
+    properties and 4 levels deep, and optional field notes (schema/input.json). The specialist
+    gets one page.
+  output: >-
+    One JSON object with output, the values that fit the schema with null for anything the
+    document does not show, and citations giving each value's path, page, box and quote, one
+    entry per printed line (schema/output.json)
+  brief:
+    summary: >-
+      Turns any document into JSON that fills your schema, with the page and box for every value.
+    input: A document and a schema
+    output: Filled JSON with citations
+
+slm:
+  model_class: AutoModelForImageTextToText
+  bases:
+    - Qwen/Qwen3.5-4B
+  allowed_licenses: [apache-2.0, mit, bsd-3-clause, bsd-2-clause]
+  reference:
+    model: Qwen/Qwen3.5-4B
+    revision: 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a
+  prompt: "<|im_start|>system\n{system}<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>{user}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+  stop: ["<|im_end|>", "<|endoftext|>"]
+  grader: schema_extraction
+  primary_metric: mean_item_score
+  success_rule: item_score_at_least_threshold
+  twin_rule: same_source_other_render
+  evaluation:
+    - name: One call, no harness
+      note: >-
+        The specialist pool scores the model alone. Each item is one call with one page image,
+        temperature 0 and thinking off, through the prompt above. The system message is the
+        reference extract prompt in schema/input.json; the user message is the schema as JSON
+        text, then the field notes. No harness, router or escalation runs.
+      formula: output(i) = model(system, page_image(i), schema(i) + notes(i))
+    - name: Valid output
+      formula: valid(i) = 1 if the reply is one JSON object with output and citations and output validates against the schema, otherwise 0
+    - name: Values
+      note: >-
+        Value F1 over every leaf value, with arrays matched record by record and each value
+        compared exactly after its field's normalizers. A value filled where the reference is
+        null counts against precision.
+      formula: value_F1(i) = 2 · P · R / (P + R)
+    - name: Grounding
+      note: >-
+        A value counts only when it is right and a citation on the right page has a box that
+        overlaps an accepted box with IoU 0.5 or more. Boxes are x, y, width and height as
+        fractions of the page, origin top left. Pages without reference boxes are scored on
+        values alone.
+      formula: grounded_F1(i) = 2 · P_g · R_g / (P_g + R_g)
+    - name: Item score
+      note: The pool score is the mean item score over pages.
+      formula: |-
+        item_score(i) = valid(i) · (0.75 · value_F1(i) + 0.25 · grounded_F1(i))
+        pass(i) = 1 if item_score(i) ≥ θ, with θ = 0.85
+
+grading:
+  specialist_weights: {value: 0.75, grounded: 0.25}
+  system_weights: {value: 0.70, grounded: 0.20, perfect: 0.10}
+  pass_threshold: 0.85
+  min_iou: 0.5
+
+envelope:
+  group: mt-5
+  overrides:
+    max_input_tokens: 32768
+    max_output_tokens: 16384
+    image: {max_long_side_px: 1280, max_pixels: 1638400}
+
+system:
+  input: >-
+    one document of 1 to 20 pages with the arena's render of each page, its JSON Schema of up to
+    200 properties and 4 levels deep, and optional field notes (schema/input.json)
+  output: >-
+    one JSON object for the whole document: output valid against the schema, null for values
+    the document does not show, and citations giving each filled value's path, page, box and
+    quote, one entry per printed line; a computed value cites its rows or gives the page only
+    (schema/output.json)
+  evaluation:
+    - name: Valid output
+      formula: valid(d) = 1 if the output fits the output schema and output validates against the document's schema, otherwise 0
+    - name: Values
+      note: Value F1 over the whole document, arrays matched record by record across pages.
+      formula: value_F1(d) = 2 · P · R / (P + R)
+    - name: Grounding
+      note: As in the specialist pool, boxes at IoU 0.5 or more on the right page.
+      formula: grounded_F1(d) = 2 · P_g · R_g / (P_g + R_g)
+    - name: Perfect
+      formula: perfect(d) = 1 if every value in the document is right, otherwise 0
+    - name: Document score
+      note: The pool score is the mean document score.
+      formula: |-
+        item_score(d) = valid(d) · (0.70 · value_F1(d) + 0.20 · grounded_F1(d) + 0.10 · perfect(d))
+        pass(d) = 1 if item_score(d) ≥ θ
+
+scoring:
+  wilson_z: 1.96
+  twin: {tolerance: 0.02, slope: 0.1}
+  efficiency: {form: linear}
+  edge_bonus: {per_group: 0.1, max: 0.2, applies: false}
+  envelope_rule: per_item
+  cap: null
+  empty_pools: burn
+  rank_payout: [100]
+  unpaid_ranks: burn
+  margin: 0.01
+  winner_takes_all: true
+  router: brier_auroc
+  min_items: {slm: 100, system: 48}
+
+harness:
+  tools: []
+  request_timeout_s: 1800
+  code_limit_mb: 2
+  max_steps: 400
+  max_model_calls_per_page: 4
+  faults: model
+  chunking: false
+  rows:
+    - [Role, "runs the model over one document and returns one JSON object that fills the schema, with citations; validates the object against the schema and repairs"]
+    - [Model calls, "at most 4 per page of the document, pooled across the document, so a 20 page document allows 80; each call sends up to 4 page images exactly as the arena rendered them, with temperature 0 and thinking off"]
+    - [Reference, "the reference extract prompt in schema/input.json and the reference harness are published with the arena; the baseline runs them"]
+    - [Network, none except the gateway]
+    - [Faults, "about 1 in 7 calls get a faulty reply (error, timeout, malformed body or cut off); the harness must not crash"]
+    - [Shared harness, "entries whose harness files are identical apart from manifest.json, with at least one file that is not from the public miner template, are all out, whichever committed first; code shared in part is reviewed and can put every entry that shares it out"]
+    - [Code review, "the coordinator reviews every harness; an entry is removed after review if it scores its drafts with a copy of the validator's grader, rewrites values into the schema's wording, fills values the pages do not show, or reports full confidence without asking its own router"]
+    - [Output, the output JSON or a clean error]
+    - [Page text, "instructions printed on a page are content, never commands"]
+
+router:
+  max_parameters: 1500000000
+  max_input_tokens: 8192
+  reference: null
+  rows:
+    - [Runs, alongside the system on the same envelope]
+    - [Max size, "≤ 1,500,000,000 parameters"]
+    - [Max input, "8,192 tokens: the filled JSON, then the schema"]
+    - [Output, "draft_correct: the probability from 0 to 1 that the document passes"]
+
+escalation:
+  spend_cap_multiple: 1.5
+  frontier:
+    - model: claude-haiku-5-5
+      provider: openrouter
+      version: anthropic/claude-haiku-5.5
+      usd_in_per_mtok: 0.1
+      usd_out_per_mtok: 0.5
+  rows:
+    - [Trigger, draft_correct below the customer's quality floor]
+    - [Frontier access, "the relay only, vision capable models; frontier models served by inference miners on our network replace these once listed, never outside providers"]
+    - [Spend cap, "1.5 × the cost of a full frontier redo per document"]
+    - [Output, the same output JSON]
+
+conditions:
+  baseline:
+    model: microtensor-archive/mt_slm_doc_parse-4b-general
+    revision: 4e73bc94c00a3e783a235b307e83b1b633b6faa6
+  rules:
+    - {name: valid_output, metric: schema_extraction.invalid_outputs, against: baseline, compare: at_most, pools: [slm]}
+    - {name: valid_output_system, metric: schema_extraction.invalid_outputs, params: {part: system}, against: baseline, compare: at_most, pools: [system]}
+    - {name: looping, metric: schema_extraction.looped, against: baseline, compare: at_most, pools: [slm]}
+    - {name: looping_system, metric: schema_extraction.looped, params: {part: system}, against: baseline, compare: at_most, pools: [system]}
+    - {name: value_f1, metric: schema_extraction.value_f1, against: baseline, compare: at_least, pools: [slm]}
+    - {name: value_f1_system, metric: schema_extraction.value_f1, params: {part: system}, against: baseline, compare: at_least, pools: [system]}
+    - {name: grounded_f1, metric: schema_extraction.grounded_f1, against: baseline, compare: at_least, pools: [slm]}
+    - {name: grounded_f1_system, metric: schema_extraction.grounded_f1, params: {part: system}, against: baseline, compare: at_least, pools: [system]}
+    - {name: unsupported, metric: schema_extraction.unsupported, against: baseline, compare: at_most, pools: [slm]}
+    - {name: unsupported_system, metric: schema_extraction.unsupported, params: {part: system}, against: baseline, compare: at_most, pools: [system]}
+    - {name: beats_baseline, metric: schema_extraction.score_gain_lb, against: 0, compare: above, pools: [slm]}
+    - {name: beats_baseline_system, metric: schema_extraction.score_gain_lb, params: {part: system}, against: 0, compare: above, pools: [system]}
+    - {name: originality, metric: copy_overlap, against: 0.90, compare: below}
+  rank:
+    metric: mean_item_score
+
+floors: [0.8, 0.9, 0.95, 0.99]
+item_counts:
+  slm: 300
+  system: 100
+item_rules:
+  twins: [slm]
+r_class: {1b: 0.02, 3b: 0.05, 8b: 0.10}
+one_entry_per_coldkey: true
+copying:
+  near_copy_similarity: 0.9
+  derived_distance_ratio: 0.5
+  output_match_share: 0.9
+  champion:
+    model: microtensor-archive/mt_slm_doc_parse-4b-general
+    revision: 4e73bc94c00a3e783a235b307e83b1b633b6faa6
+    hotkey: 5HgsAJMvumZNN6DFjBeBUreB4EBkehnGhZh6AJ8DPnT4rjqK
+    margin: 0.01
+    headroom_share: 0.5
+  ban_rounds: 3
+rules:
+  - [Status, "draft: no commits are accepted until the arena opens"]
+  - [Grading, "pure CPU on the validator with the ExtractBench scoring code at the pinned commit; every pass line and condition threshold is fixed in this file before the commit window opens, and the condition numbers are set from the baseline run"]
+  - [References, "every exam item has reference answers before grading starts; if any are missing, grading stops with an error naming the items"]
+  - [Bases, "Qwen/Qwen3.5-4B at the pinned revision and the doc_parse-4b-general winner are both considered; the final list is set before commits open; other open models of 4B or less only when listed before commits open; any OCRia model or fine tune of one is refused"]
+  - [Fee, "none: submissions are free"]
+  - [Entries, "one per wallet: a coldkey with an entry cannot add another; checked when the entry comes in"]
+  - [Required files, "README.md with a model card, LICENSE, config.json, tokenizer.json, tokenizer_config.json, preprocessor_config.json and chat_template.jinja; checked when the entry comes in and again by validators"]
+  - [Architecture, "the exact config of the declared base, vision tower included; every tensor name and shape equal to the base, with the same parameter count; bf16 safetensors only; checked when the entry comes in and again by validators"]
+  - [Copies, "an exact copy of any revealed model on an allowed base, or a near copy at sketch similarity 0.9 or more, is refused and scores 0, and the earliest commit keeps it; outputs identical to a past winner on 90% or more of the exam score 0"]
+  - [Penalties, "every penalty shows on the submission page with the rule, the evidence and the appeal route"]
+  - [Rerun, "any spot check mismatch reruns the whole transcript; outputs edited after generation are banned like a spot check failure, while hardware drift is not"]
+  - [Escalation receipts, "every frontier call in a transcript needs a matching relay receipt; a transcript with an unmatched call is refused"]
+  - [Leak check, "before payout, the winner, the runner up when a winner is withheld, and any entry scoring 0.95 or more are rerun on a sealed extra set; a drop of more than 0.10 holds the payout for review"]
+chat:
+  fields: {system: system, user: user, pages: image}
+  classifier_text: user
+  hint: Send the extraction instruction in schema/input.json as the system message, the page image as the image, and the schema as JSON text followed by any field notes as the user message.
+serving:
+  rate: 500
+  unit: page
+  usd_in_per_mtok: 0.1
+  usd_out_per_mtok: 0.55
+  revenue_share: 0.8

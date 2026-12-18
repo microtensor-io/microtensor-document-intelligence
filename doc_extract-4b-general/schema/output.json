@@ -1,0 +1,53 @@
+{
+  "type": "object",
+  "properties": {
+    "output": {
+      "type": "object",
+      "description": "Values that validate against data_schema; null for any value the document does not show."
+    },
+    "citations": {
+      "type": "array",
+      "description": "One entry per printed line of each filled value. A computed value cites the rows it came from, or gives the page only.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path into output in the ExtractBench syntax, dotted and bracketed, for example line_items[0].amount."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page of the document, counted from 1."
+          },
+          "bbox": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "description": "x, y, width and height as fractions of the page width and height, origin top left."
+          },
+          "quote": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Verbatim text of that line of the page."
+          }
+        },
+        "required": [
+          "path",
+          "page"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "output",
+    "citations"
+  ],
+  "additionalProperties": false
+}
