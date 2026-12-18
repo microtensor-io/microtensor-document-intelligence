@@ -56,6 +56,7 @@ slm:
   model_class: AutoModelForImageTextToText
   bases:
     - Qwen/Qwen3.5-4B
+    - microtensor-archive/mt_slm_doc_parse-4b-general
   allowed_licenses: [apache-2.0, mit, bsd-3-clause, bsd-2-clause]
   reference:
     model: Qwen/Qwen3.5-4B
@@ -236,7 +237,7 @@ rules:
   - [Status, "draft: no commits are accepted until the arena opens"]
   - [Grading, "pure CPU on the validator with the ExtractBench scoring code at the pinned commit; every pass line and condition threshold is fixed in this file before the commit window opens, and the condition numbers are set from the baseline run"]
   - [References, "every exam item has reference answers before grading starts; if any are missing, grading stops with an error naming the items"]
-  - [Bases, "Qwen/Qwen3.5-4B at the pinned revision and the doc_parse-4b-general winner are both considered; the final list is set before commits open; other open models of 4B or less only when listed before commits open; any OCRia model or fine tune of one is refused"]
+  - [Bases, "Qwen/Qwen3.5-4B at the pinned revision, or the doc_parse-4b-general winner at microtensor-archive/mt_slm_doc_parse-4b-general revision 4e73bc94; the winner repo is gated and grants access on request; other open models of 4B or less only when listed before commits open; any OCRia model or fine tune of one is refused"]
   - [Fee, "none: submissions are free"]
   - [Entries, "one per wallet: a coldkey with an entry cannot add another; checked when the entry comes in"]
   - [Required files, "README.md with a model card, LICENSE, config.json, tokenizer.json, tokenizer_config.json, preprocessor_config.json and chat_template.jinja; checked when the entry comes in and again by validators"]

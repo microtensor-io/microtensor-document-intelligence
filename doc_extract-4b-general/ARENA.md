@@ -17,6 +17,7 @@ Teams need data out of documents in a fixed shape: invoice lines, statement rows
 | Model | Licence |
 |---|---|
 | `Qwen/Qwen3.5-4B` | [Apache 2.0](https://huggingface.co/Qwen/Qwen3.5-4B/blob/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/LICENSE) |
+| `microtensor-archive/mt_slm_doc_parse-4b-general` | [Microtensor submission terms](https://www.microtensor.cloud/terms) |
 
 Reference model: `Qwen/Qwen3.5-4B` at `851bf6e806ef`
 
@@ -303,7 +304,7 @@ Ranked among the submissions that pass, in the specialist model pool: `mean_item
 
 | Bases | Fee |
 |---|---|
-| Qwen/Qwen3.5-4B at the pinned revision and the doc_parse-4b-general winner are both considered; the final list is set before commits open; other open models of 4B or less only when listed before commits open; any OCRia model or fine tune of one is refused | none: submissions are free |
+| Qwen/Qwen3.5-4B at the pinned revision, or the doc_parse-4b-general winner at microtensor-archive/mt_slm_doc_parse-4b-general revision 4e73bc94; the winner repo is gated and grants access on request; other open models of 4B or less only when listed before commits open; any OCRia model or fine tune of one is refused | none: submissions are free |
 
 | Entries | Required files |
 |---|---|
