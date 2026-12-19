@@ -5,7 +5,7 @@ Arenas in the Document Intelligence series. Each folder holds one arena: `arena.
 | Arena | State |
 |---|---|
 | [doc_extract-4b-general](doc_extract-4b-general/ARENA.md) | Draft |
-| [doc_parse-4b-general-dec](doc_parse-4b-general-dec/ARENA.md) | Paused |
+| [doc_parse-4b-general-v1](doc_parse-4b-general-v1/ARENA.md) | Draft |
 | [doc_parse-4b-general](doc_parse-4b-general/ARENA.md) | Closed |
 
 Submissions are free.

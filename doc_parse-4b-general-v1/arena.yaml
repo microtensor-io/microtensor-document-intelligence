@@ -1,14 +1,14 @@
-id: doc_parse-4b-general-dec
+id: doc_parse-4b-general-v1
 series: Document Intelligence
-title: "Document Intelligence: page parsing and schema extraction for general documents on Qwen3.5 4B"
+title: "Document Intelligence: page parsing for general documents on 4B models"
 category: Vision
 network: mainnet
 task: document_intelligence
-aliases: [document-intelligence, document-parsing, document-extraction, parsing, extraction, ocr, pdf-to-markdown]
+aliases: [document-intelligence, document-parsing, parsing, ocr, pdf-to-markdown, layout, grounding]
 timing:
-  epoch_blocks: 62700
-  commit_blocks: 7200
-  settle_margin: 50399
+  epoch_blocks: 38100
+  commit_blocks: 14400
+  settle_margin: 14399
 handover: keep_previous
 
 evaluation:
@@ -24,7 +24,7 @@ evaluation:
     sandbox: {image: "ghcr.io/microtensor-io/sandbox:1", digest: "sha256:96662aebd4c327e16a9e308a92fb738be2b385e7a528761a74386c07e7a0fcc5"}
     replayer: {image: "ghcr.io/microtensor-io/replayer:1", digest: "sha256:074d84c005abd6129c3bc958b494a28a8e109b392b5dae9c7c56fcfa0ddf355d"}
     llama: {image: "ghcr.io/ggml-org/llama.cpp:server", digest: "sha256:43b3988c22c00faae3d04a8f6e3eba41403dff7c5f5952490599f1bcbdc6f3c2"}
-  spot_check: {min_calls: 80, validators_per_miner: 2, reference_calls: 10}
+  spot_check: {min_calls: 20, validators_per_miner: 2, reference_calls: 10}
   ban: {epochs: 3, confirmations: 2}
   relay_allowance_micros: 5000000
   computed_cost:
@@ -33,31 +33,36 @@ evaluation:
 
 purpose:
   summary: >-
-    Enterprise workflows run on messy documents: long PDFs, degraded scans, dense forms and
-    financial statements. Getting clean data that fits a schema out of them usually means paying
-    frontier token prices and sending sensitive records to outside APIs. This arena moves that
-    work to a specialised small model on low compute hardware: the specialist turns one page image
-    into Markdown, and the full system turns a whole file into typed segments with every field
-    filled from the page and cited.
+    Enterprise workflows run on messy documents: long PDFs, degraded scans, dense forms, charts
+    and financial statements. This arena trains a small model on low compute hardware to turn one
+    page image into Markdown that keeps every element of the page and places each block with a
+    box, the parse output that schema extraction builds on.
   input: >-
     Specialist: the parsing instruction (the system default in schema/input.json) as the system
-    message and one page image, followed by its page number, as the user message. Full system: one file with its rendered pages, plus a list
-    of document types, each with a JSON Schema
+    message, and one page image with a long side of 1,280 px followed by its page number as
+    "Page N" as the user message. Full system: one file with its rendered pages, plus a list of
+    document types, each with a JSON Schema
   output: >-
-    Specialist: Markdown for the page, tables as HTML so merged cells survive, equations as LaTeX,
-    charts as a Markdown data table, flow diagrams as Mermaid, headers, footers and page numbers as
-    HTML comments. Full system: the file split into segments, each with its type and a JSON object
-    that fits the type's schema, every filled value cited to its page
+    Specialist: Markdown in a fixed contract: #, ## and ### headings by level; - or 1. lists;
+    tables as HTML with th for header cells and colspan or rowspan for merged cells; checkboxes as
+    [x] and [ ]; LaTeX math between single or double dollar signs; a chart as its title, then the
+    printed or plotted values as an HTML table, never an estimated value; diagrams as Mermaid;
+    strikeout and underline as del and u tags; the page header, footer and page number in HTML
+    comments; a box comment x0,y0,x1,y1 from 0 to 1000 before each block; text exactly as printed.
+    Full system: the file split into segments, each with its type and a JSON object that fits the
+    type's schema, every filled value cited to its page
   brief:
     summary: >-
-      Turns messy documents into clean structured data on low compute hardware. The specialist parses one page into Markdown; the full system splits a file, classifies each part and fills its schema with cited values.
+      Turns a page image into clean Markdown with block boxes on low compute hardware, scored on
+      text, reading order, tables, charts, math, forms, formatting and layout.
     input: One page image, or one file with a type list and schemas
-    output: Page Markdown, or typed segments with filled JSON and citations
+    output: Page Markdown with block boxes, or typed segments with filled JSON and citations
 
 slm:
   model_class: AutoModelForImageTextToText
   bases:
     - Qwen/Qwen3.5-4B
+    - microtensor-archive/mt_slm_doc_parse-4b-general
   allowed_licenses: [apache-2.0, mit, bsd-3-clause, bsd-2-clause]
   reference:
     model: Qwen/Qwen3.5-4B
@@ -73,54 +78,70 @@ slm:
   prompt: "<|im_start|>system\n{system}<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>{user}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
   stop: ["<|im_end|>", "<|endoftext|>"]
   grader: page_parsing
-  primary_metric: item_score_pass_rate
+  primary_metric: mean_item_score
   success_rule: item_score_at_least_threshold
   twin_rule: same_source_other_render
   evaluation:
     - name: One call, no harness
       note: >-
         The specialist pool scores the model alone. Each item is one call with one page image,
-        temperature 0 and thinking off, through the prompt above. No harness, router or
-        escalation runs.
+        greedy decoding at temperature 0 with seed 0, thinking off and at most 8,192 new tokens,
+        through the prompt above. The prompt must match the arena prompt exactly, or the replay
+        fails. No harness, router or escalation runs.
       formula: output(i) = model(system, page_image(i), "Page " + n(i))
-    - name: Valid output
-      formula: valid(i) = 1 if the Markdown parses and every HTML table is well formed, otherwise 0
     - name: Text
-      note: Body text against the page's text, as one minus the normalised edit distance.
-      formula: text(i) = 1 − edit_distance(output_text, page_text) / max(len(output_text), len(page_text))
+      note: Body text against the page's text, headers and footers excluded, as one minus the normalised edit distance.
+      formula: text(i) = 1 − edit_distance(body_out, body_ref) / max(len(body_out), len(body_ref))
     - name: Reading order
-      note: >-
-        The order of every block on the page, including captions, footnotes and two column text,
-        as Kendall's tau between the output order and the true order.
+      note: The order of the page's text blocks, as Kendall's tau between the output order and the true order.
       formula: order(i) = (τ + 1) / 2
     - name: Tables
-      note: Structure and content against the real table, including merged cells and multi level headers.
+      note: Structure and content against the real table, including merged cells and stacked headers.
       formula: tables(i) = mean TEDS over the page's tables
-    - name: Equations
-      note: Each equation's LaTeX matches the page after normalisation.
-      formula: equations(i) = matching_equations / equations_on_page
     - name: Charts
-      note: Values pulled out of a chart match the data used to draw it, within 5% of each true value.
-      formula: charts(i) = matching_values / values_in_chart
-    - name: Hallucination
-      note: Text that is not on the page, and any text inside regions that should be empty.
-      formula: halluc(i) = invented_characters / output_characters
+      note: >-
+        A value matches when it is within 2% of the true value or within 0.1 of it, whichever is
+        wider. Each value in the output that is not on the chart takes away one match.
+      formula: charts(i) = max(0, matched_values − values_not_on_chart) / values_on_chart
+    - name: Math
+      note: Each formula's LaTeX matches the page's after normalisation, compared by its rendered form.
+      formula: math(i) = matching_formulas / formulas_on_page
+    - name: Forms
+      formula: forms(i) = (matching_field_values + matching_checkbox_states) / (fields + checkboxes)
+    - name: Formatting
+      note: Struck out spans, underlined spans and heading levels.
+      formula: formatting(i) = 2 · P · R / (P + R)
+    - name: Headers and footers
+      note: Scored apart from the body text.
+      formula: furniture(i) = header, footer and page number lines present inside HTML comments / those on the page
+    - name: Boxes
+      note: >-
+        The box comment before each output block against the reference block boxes, in the 0 to
+        1000 format; a block matches when the intersection over union is 0.5 or more.
+      formula: boxes(i) = matched_blocks / reference_blocks
+    - name: Two page tables
+      note: Applies on both pages of each of the exam's tables that run across two pages.
+      formula: pairs(i) = 1 if both halves have the same column count and header structure, otherwise 0
     - name: Item score
       note: >-
-        Only the checks that apply to the page count, with weights text 0.35, order 0.15, tables
-        0.25, equations 0.15, charts 0.10, renormalised over the checks present. The pass line θ is
-        0.85.
+        Only the components the page contains count. Boxes weigh 0.15 and the other components
+        present share 0.85 equally. The pass rate at θ = 0.85 is reported for each entry and does
+        not rank.
       formula: |-
-        item_score(i) = valid(i) · (1 − halluc(i)) · Σ w_k · check_k(i) / Σ w_k
+        item_score(i) = 0.15 · boxes(i) + 0.85 · mean of the other components present on page i
         pass(i) = 1 if item_score(i) ≥ θ
 
 grading:
-  weights: {text: 0.35, order: 0.15, tables: 0.25, equations: 0.15, charts: 0.1}
-  tables: teds
+  components: [text, order, tables, charts, math, forms, formatting, furniture, boxes, pairs]
+  box_weight: 0.15
+  box_iou: 0.5
+  box_scale: 1000
   order: kendall_tau
+  tables: teds
+  chart_tolerance: {relative: 0.02, absolute: 0.1}
   pass_threshold: 0.85
+  max_new_tokens: 8192
   system_pass_threshold: 0.70
-  chart_tolerance: 0.05
   system_weights: {split: 0.15, type: 0.15, fields: 0.7}
   field_weights: {value: 0.5, box: 0.3, page: 0.2}
 
@@ -128,7 +149,7 @@ envelope:
   group: mt-5
   overrides:
     max_input_tokens: 32768
-    max_output_tokens: 4096
+    max_output_tokens: 8192
     image: {max_long_side_px: 1280, max_pixels: 1638400}
 
 system:
@@ -182,18 +203,18 @@ stages:
 
 scoring:
   wilson_z: 1.96
+  bound: {form: bootstrap, resamples: 1000, percentile: 5}
   twin: {tolerance: 0.02, slope: 0.1}
-  efficiency: {form: linear}
-  edge_bonus: {per_group: 0.1, max: 0.2, applies: false}
+  efficiency: null
   envelope_rule: per_item
-  cap: null
+  cap: 1.0
   empty_pools: burn
   rank_payout: [100]
   unpaid_ranks: burn
   margin: 0.01
   winner_takes_all: true
   router: brier_auroc
-  min_items: {slm: 100, system: 48}
+  min_items: {slm: 300, system: 48}
 
 harness:
   tools: []
@@ -240,14 +261,16 @@ escalation:
 
 conditions:
   baseline:
-    model: Qwen/Qwen3.5-4B
-    revision: 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a
+    model: microtensor-archive/mt_slm_doc_parse-4b-general
+    revision: 4e73bc94c00a3e783a235b307e83b1b633b6faa6
   rules:
+    - {name: hallucination, metric: page_parsing.invented_char_share, against: 0.03, compare: at_most, pools: [slm]}
     - {name: no_looping, metric: page_parsing.looped, against: 0.02, compare: at_most, pools: [slm]}
-    - {name: valid_markdown, metric: page_parsing.invalid_pages, against: 0.05, compare: at_most, pools: [slm]}
-    - {name: text, metric: page_parsing.text_mean, against: 0.80, compare: at_least, pools: [slm]}
-    - {name: tables, metric: page_parsing.tables_mean, against: 0.60, compare: at_least, pools: [slm]}
-    - {name: hallucination, metric: page_parsing.hallucination_mean, against: 0.05, compare: at_most, pools: [slm]}
+    - {name: valid_markdown, metric: page_parsing.invalid_pages, against: 0.03, compare: at_most, pools: [slm]}
+    - {name: token_cap, metric: page_parsing.capped_pages, against: 0.03, compare: at_most, pools: [slm]}
+    - {name: beats_its_base, metric: page_parsing.lb_over_declared_base, against: 0, compare: above, pools: [slm]}
+    - {name: no_category_regression, metric: page_parsing.worst_category_gap, against: -0.02, compare: at_least, pools: [slm]}
+    - {name: boxes_present, metric: page_parsing.box_coverage, against: 0.90, compare: at_least, pools: [slm]}
     - {name: schema_valid, metric: doc_extraction.invalid_outputs, against: 0.10, compare: at_most, pools: [system]}
     - {name: split_accuracy, metric: doc_extraction.split_f1, against: 0.70, compare: at_least, pools: [system]}
     - {name: type_accuracy, metric: doc_extraction.type_accuracy, against: 0.70, compare: at_least, pools: [system]}
@@ -257,11 +280,12 @@ conditions:
     - {name: unsupported_values, metric: doc_extraction.unsupported_values, against: 0.10, compare: at_most, pools: [system]}
     - {name: not_a_copy, metric: copy_overlap, against: 0.90, compare: below}
   rank:
-    metric: page_parsing.clean_score
+    metric: page_parsing.bootstrap_lb
+    params: {resamples: 1000, percentile: 5}
 
 floors: [0.8, 0.9, 0.95, 0.99]
 item_counts:
-  slm: 100
+  slm: 300
   system: 50
 item_rules:
   twins: [slm]
@@ -275,22 +299,37 @@ copying:
     model: microtensor-archive/mt_slm_doc_parse-4b-general
     revision: 4e73bc94c00a3e783a235b307e83b1b633b6faa6
     hotkey: 5HgsAJMvumZNN6DFjBeBUreB4EBkehnGhZh6AJ8DPnT4rjqK
-    margin: 0.01
-    headroom_share: 0.5
+    margin: 0.02
+    headroom_share: 1
+    role: promotion
   ban_rounds: 3
+
 rules:
-  - [Grading, "pure CPU on the validator; every pass line, tolerance and condition threshold is fixed in this file before the commit window opens"]
+  - [Grading, "pure CPU on the validator with the public scorer; every pass line, tolerance and condition threshold is fixed in this file before the commit window opens"]
   - [Fee, "none: submissions are free"]
-  - [Entries, "one per wallet: a coldkey with an entry cannot add another; checked when the entry comes in"]
+  - [Declared base, "every entry names its base in the model card's base_model: Qwen/Qwen3.5-4B at the pinned revision, or MT-Parse-1 at microtensor-archive/mt_slm_doc_parse-4b-general revision 4e73bc94, a gated repo that grants access on request; other open models of 4B or less only when listed before commits open; provenance is checked against the declared base, and its score on the same exam is the bar for beats_its_base"]
+  - [Excluded models, "any OCRia model, fine tune of one or training on its outputs is refused, as is any model whose licence forbids this use"]
   - [Required files, "README.md with a model card, LICENSE, config.json, tokenizer.json, tokenizer_config.json, preprocessor_config.json and chat_template.jinja; checked when the entry comes in and again by validators"]
-  - [Architecture, "the exact config of Qwen/Qwen3.5-4B, vision tower included; every tensor name and shape equal to the base, with the same parameter count; bf16 safetensors only; checked when the entry comes in and again by validators"]
+  - [Architecture, "the exact config of the declared base, vision tower included; every tensor name and shape equal to it, with the same parameter count; bf16 safetensors only; checked when the entry comes in and again by validators"]
+  - [Identical entries, "an entry whose specialist output is identical to another entry's on 90% or more of the items scores 0; the earliest commit keeps its score"]
+  - [Signed timings, "the coordinator's spot check result carries the matching rule and the time to first token and time per output token of every checked call inside its signed record; timings are never entered by hand"]
   - [Rerun, "any spot check mismatch reruns the whole transcript; outputs edited after generation are banned like a spot check failure, while hardware drift is not"]
   - [Escalation receipts, "every frontier call in a transcript needs a matching relay receipt; a transcript with an unmatched call is refused"]
-  - [Leak check, "before payout, the winner, the runner up when a winner is withheld, and any entry scoring 0.95 or more are rerun on a sealed extra set; a drop of more than 0.10 holds the payout for review"]
+  - [Exam, "300 original pages from at least 150 unpublished files, one twin per page rendered from the same source in another way, 20 tables that run across two pages counted inside the 300, and 15% of pages not in English, spread across categories; a new exam every round, with no source file from an earlier round"]
+  - [Categories, "tables 25% · text and reading order 15% · charts 12% · forms 12% · math 10% · scans and handwriting 10% · formatting 8% · diagrams and mixed layouts 8%"]
+  - [Source mix, "generated pages and public documents, split per category: tables 50/50 · text and reading order 30/70 · charts 70/30 · forms 50/50 · math 30/70 · scans and handwriting 40/60 · formatting 70/30 · diagrams and mixed layouts 50/50; no customer data and no document a miner could have received from us"]
+  - [Calibration, "before sealing, MT-Parse-1 must pass 40% to 60% of the draft exam's pages, with no category mean above 0.8 or below 0.1; the results for MT-Parse-1 and Qwen/Qwen3.5-4B are published with the arena as baselines"]
+  - [Release, "exam inputs are released after the reveals end; the exam pages, the reference answers and the page generator are never published"]
+  - [Samples, "10 pages built the same way as the exam but not used in it are published with the arena"]
+  - [Full system pool, "scored only if the reference run has answers for every file before the commit window opens; otherwise it is announced before commits open that only the specialist pool counts"]
+  - [Outside checks, "after settlement the winner and MT-Parse-1 run on public parsing benchmarks, real documents, invented text, speed and cost, with the same prompt, 1,280 px pages, greedy decoding and 8,192 tokens"]
+  - [Promotion, "the winner becomes MT-Parse-2 and the served parser only when its lower bound beats MT-Parse-1's entry score on the same exam by 0.02 and it passes the outside checks; otherwise MT-Parse-1 stays the served parser and the champion"]
+
 chat:
   fields: {system: system, user: user, image: image}
   classifier_text: user
   hint: Send the parsing instruction in schema/input.json as the system message, the page image as the image, and the page number as the user message.
+
 serving:
   rate: 500
   unit: page

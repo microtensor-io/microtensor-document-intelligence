@@ -1,0 +1,4 @@
+{
+  "type": "string",
+  "description": "Markdown for the page: headings by level, HTML tables with th, colspan and rowspan, [x] and [ ] checkboxes, LaTeX math, charts as a title and an HTML table of the shown values, Mermaid diagrams, <del> and <u>, the page header, footer and number as HTML comments, and a <!-- box: x0,y0,x1,y1 --> comment before each block with coordinates from 0 to 1000"
+}
