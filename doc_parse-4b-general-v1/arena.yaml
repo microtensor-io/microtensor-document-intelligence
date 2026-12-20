@@ -6,7 +6,7 @@ network: mainnet
 task: document_intelligence
 aliases: [document-intelligence, document-parsing, parsing, ocr, pdf-to-markdown, layout, grounding]
 timing:
-  epoch_blocks: 38700
+  epoch_blocks: 39300
   commit_blocks: 15000
   settle_margin: 14399
 handover: keep_previous
