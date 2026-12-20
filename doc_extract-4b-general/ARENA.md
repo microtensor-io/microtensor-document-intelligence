@@ -304,7 +304,7 @@ Ranked among the submissions that pass, in the specialist model pool: `mean_item
 
 | Bases | Fee |
 |---|---|
-| Qwen/Qwen3.5-4B at the pinned revision, or the doc_parse-4b-general winner at microtensor-archive/mt_slm_doc_parse-4b-general revision 4e73bc94; the winner repo is gated and grants access on request; other open models of 4B or less only when listed before commits open; any OCRia model or fine tune of one is refused | none: submissions are free |
+| Qwen/Qwen3.5-4B at the pinned revision, or the doc_parse-4b-general winner at microtensor-archive/mt_slm_doc_parse-4b-general revision 4e73bc94; the winner repo is open to everyone with no access request; other open models of 4B or less only when listed before commits open; any OCRia model or fine tune of one is refused | none: submissions are free |
 
 | Entries | Required files |
 |---|---|

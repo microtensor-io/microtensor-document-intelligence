@@ -349,43 +349,43 @@ Ranked among the submissions that pass, in the specialist model pool: `page_pars
 
 | Fee | Declared base |
 |---|---|
-| none: submissions are free | every entry names its base in the model card's base_model: Qwen/Qwen3.5-4B at the pinned revision, or MT-Parse-1 at microtensor-archive/mt_slm_doc_parse-4b-general revision 4e73bc94, a gated repo that grants access on request; other open models of 4B or less only when listed before commits open; provenance is checked against the declared base, and its score on the same exam is the bar for beats_its_base |
+| none: submissions are free | every entry names its base in the model card's base_model: Qwen/Qwen3.5-4B at the pinned revision, or MT-Parse-1 at microtensor-archive/mt_slm_doc_parse-4b-general revision 4e73bc94, open to everyone with no access request; other open models of 4B or less only when listed before commits open; provenance is checked against the declared base, and its score on the same exam is the bar for beats_its_base |
 
-| Excluded models | Required files |
+| Past winners | Excluded models |
 |---|---|
-| any OCRia model, fine tune of one or training on its outputs is refused, as is any model whose licence forbids this use | README.md with a model card, LICENSE, config.json, tokenizer.json, tokenizer_config.json, preprocessor_config.json and chat_template.jinja; checked when the entry comes in and again by validators |
+| MT-Parse-1 is a starting point, not an entry: its weights, or any past winner's, submitted unchanged score 0 for every miner, including the one that trained it, whatever the Own models row says; an entry built on MT-Parse-1 declares it as its base, is checked under Derived from a past winner instead of Near copy, is ranked only when its lower bound beats MT-Parse-1's score on the same exam, and can win only when it beats MT-Parse-1 by 0.02 | any OCRia model, fine tune of one or training on its outputs is refused, as is any model whose licence forbids this use |
 
-| Architecture | Identical entries |
+| Required files | Architecture |
 |---|---|
-| the exact config of the declared base, vision tower included; every tensor name and shape equal to it, with the same parameter count; bf16 safetensors only; checked when the entry comes in and again by validators | an entry whose specialist output is identical to another entry's on 90% or more of the items scores 0; the earliest commit keeps its score |
+| README.md with a model card, LICENSE, config.json, tokenizer.json, tokenizer_config.json, preprocessor_config.json and chat_template.jinja; checked when the entry comes in and again by validators | the exact config of the declared base, vision tower included; every tensor name and shape equal to it, with the same parameter count; bf16 safetensors only; checked when the entry comes in and again by validators |
 
-| Signed timings | Rerun |
+| Identical entries | Signed timings |
 |---|---|
-| the coordinator's spot check result carries the matching rule and the time to first token and time per output token of every checked call inside its signed record; timings are never entered by hand | any spot check mismatch reruns the whole transcript; outputs edited after generation are banned like a spot check failure, while hardware drift is not |
+| an entry whose specialist output is identical to another entry's on 90% or more of the items scores 0; the earliest commit keeps its score | the coordinator's spot check result carries the matching rule and the time to first token and time per output token of every checked call inside its signed record; timings are never entered by hand |
 
-| Escalation receipts | Exam |
+| Rerun | Escalation receipts |
 |---|---|
-| every frontier call in a transcript needs a matching relay receipt; a transcript with an unmatched call is refused | 300 original pages from at least 150 unpublished files, one twin per page rendered from the same source in another way, 20 tables that run across two pages counted inside the 300, and 15% of pages not in English, spread across categories; a new exam every round, with no source file from an earlier round |
+| any spot check mismatch reruns the whole transcript; outputs edited after generation are banned like a spot check failure, while hardware drift is not | every frontier call in a transcript needs a matching relay receipt; a transcript with an unmatched call is refused |
 
-| Categories | Source mix |
+| Exam | Categories |
 |---|---|
-| tables 25%<br>text and reading order 15%<br>charts 12%<br>forms 12%<br>math 10%<br>scans and handwriting 10%<br>formatting 8%<br>diagrams and mixed layouts 8% | generated pages and public documents, split per category: tables 50/50<br>text and reading order 30/70<br>charts 70/30<br>forms 50/50<br>math 30/70<br>scans and handwriting 40/60<br>formatting 70/30<br>diagrams and mixed layouts 50/50; no customer data and no document a miner could have received from us |
+| 300 original pages from at least 150 unpublished files, one twin per page rendered from the same source in another way, 20 tables that run across two pages counted inside the 300, and 15% of pages not in English, spread across categories; a new exam every round, with no source file from an earlier round | tables 25%<br>text and reading order 15%<br>charts 12%<br>forms 12%<br>math 10%<br>scans and handwriting 10%<br>formatting 8%<br>diagrams and mixed layouts 8% |
 
-| Calibration | Release |
+| Source mix | Calibration |
 |---|---|
-| before sealing, MT-Parse-1 must pass 40% to 60% of the draft exam's pages, with no category mean above 0.8 or below 0.1; the results for MT-Parse-1 and Qwen/Qwen3.5-4B are published with the arena as baselines | exam inputs are released after the reveals end; the exam pages, the reference answers and the page generator are never published |
+| generated pages and public documents, split per category: tables 50/50<br>text and reading order 30/70<br>charts 70/30<br>forms 50/50<br>math 30/70<br>scans and handwriting 40/60<br>formatting 70/30<br>diagrams and mixed layouts 50/50; no customer data and no document a miner could have received from us | before sealing, MT-Parse-1 must pass 40% to 60% of the draft exam's pages, with no category mean above 0.8 or below 0.1; the results for MT-Parse-1 and Qwen/Qwen3.5-4B are published with the arena as baselines |
 
-| Samples | Full system pool |
+| Release | Samples |
 |---|---|
-| 10 pages built the same way as the exam but not used in it are published with the arena | scored only if the reference run has answers for every file before the commit window opens; otherwise it is announced before commits open that only the specialist pool counts |
+| exam inputs are released after the reveals end; the exam pages, the reference answers and the page generator are never published | 10 pages built the same way as the exam but not used in it are published with the arena |
 
-| Outside checks | Promotion |
+| Full system pool | Outside checks |
 |---|---|
-| after settlement the winner and MT-Parse-1 run on public parsing benchmarks, real documents, invented text, speed and cost, with the same prompt, 1,280 px pages, greedy decoding and 8,192 tokens | the winner becomes MT-Parse-2 and the served parser only when its lower bound beats MT-Parse-1's entry score on the same exam by 0.02 and it passes the outside checks; otherwise MT-Parse-1 stays the served parser and the champion |
+| scored only if the reference run has answers for every file before the commit window opens; otherwise it is announced before commits open that only the specialist pool counts | after settlement the winner and MT-Parse-1 run on public parsing benchmarks, real documents, invented text, speed and cost, with the same prompt, 1,280 px pages, greedy decoding and 8,192 tokens |
 
-| Computed cost |
-|---|
-| bytes per weight bf16 2; no cap per item |
+| Promotion | Computed cost |
+|---|---|
+| the winner becomes MT-Parse-2 and the served parser only when its lower bound beats MT-Parse-1's entry score on the same exam by 0.02 and it passes the outside checks; otherwise MT-Parse-1 stays the served parser and the champion | bytes per weight bf16 2; no cap per item |
 
 **Allowed hardware profiles**
 
