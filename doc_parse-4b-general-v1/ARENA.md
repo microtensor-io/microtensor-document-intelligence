@@ -25,9 +25,9 @@ Submission licences: the model card's `license` is one of `apache-2.0`, `bsd-2-c
 
 **Dataset**
 
-[microtensor-io/doc-parse-4b-general](https://huggingface.co/datasets/microtensor-io/doc-parse-4b-general) · Per row; see LICENSES.md in the dataset
+[microtensor-io/doc-parse-4b-general-v1](https://huggingface.co/datasets/microtensor-io/doc-parse-4b-general-v1) · Per row; see LICENSES.md in the dataset
 
-Public study material for this arena: rendered documents with their page Markdown, typed data, field rules and box citations, files that join several documents, and page and element rows for parsing tables, charts and layouts.
+Study material for this arena: rendered pages with their Markdown in the arena's output format, files that join several documents, and page and element rows for layouts, tables and charts.
 
 **Evaluation criteria**
 
@@ -262,11 +262,11 @@ n ≥ 48 and S_sys > 0
 
 ## 8. Scoring
 
-| Specialist model | Full system |
-|---|---|
-| 60% | 40% |
+| Specialist model |
+|---|
+| 100% |
 
-All of the subnet's miner emission goes to one winner; no share goes to serving or compute. Every eligible entry is ranked on one combined score, 0.6 × its specialist model score + 0.4 × its full system score, where a pool the entry is not eligible in counts 0. Scores within 0.01 of the best count as tied, and the earliest commit wins. When no entry is eligible, the emission burns. Published scores move on a 0.01 ladder. The harness, router and escalation repair have no pools of their own and count through the full system.
+This epoch scores the specialist model only; the full system pool is not scored. All of the subnet's miner emission goes to one winner, ranked on its specialist model score. Scores within 0.01 of the best count as tied, and the earliest commit wins. When no entry is eligible, the emission burns. Published scores move on a 0.01 ladder.
 
 **Items per epoch**
 
