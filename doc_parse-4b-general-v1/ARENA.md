@@ -357,7 +357,7 @@ Ranked among the submissions that pass, in the specialist model pool: `page_pars
 
 | Required files | Architecture |
 |---|---|
-| README.md with a model card, LICENSE, config.json, tokenizer.json, tokenizer_config.json, preprocessor_config.json and chat_template.jinja; checked when the entry comes in and again by validators | the exact config of the declared base, vision tower included; every tensor name and shape equal to it, with the same parameter count; bf16 safetensors only; checked when the entry comes in and again by validators |
+| README.md with a model card, LICENSE, config.json, tokenizer.json, tokenizer_config.json, preprocessor_config.json and chat_template.jinja; checked when the entry comes in and again by validators | the exact config of the declared base, vision tower included; every tensor name and shape equal to it, with the same parameter count; bf16 or f32 safetensors; checked when the entry comes in and again by validators |
 
 | Identical entries | Signed timings |
 |---|---|
