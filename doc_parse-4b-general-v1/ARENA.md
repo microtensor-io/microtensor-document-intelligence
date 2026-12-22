@@ -146,7 +146,7 @@ S_slm = clamp(0, 1, G · P · LB · twin)
 
 *Paid when*
 ```
-n ≥ 300 and every condition to be ranked passes
+n ≥ 195 and every condition to be ranked passes
 ```
 
 ## 3. Envelope
@@ -272,7 +272,7 @@ This epoch scores the specialist model only; the full system pool is not scored.
 
 | slm | system |
 |---|---|
-| 300 | 50 |
+| 195 | 50 |
 
 Only slm items come with a twin; system items have none.
 
@@ -369,11 +369,11 @@ Ranked among the submissions that pass, in the specialist model pool: `page_pars
 
 | Exam | Categories |
 |---|---|
-| 300 original pages from at least 150 unpublished files, one twin per page rendered from the same source in another way, 20 tables that run across two pages counted inside the 300, and 15% of pages not in English, spread across categories; a new exam every round, with no source file from an earlier round | tables 25%<br>text and reading order 15%<br>charts 12%<br>forms 12%<br>math 10%<br>scans and handwriting 10%<br>formatting 8%<br>diagrams and mixed layouts 8% |
+| 195 original pages from at least 150 unpublished files, one twin per page rendered from the same source in another way, and 15% of pages not in English, spread across categories; a new exam every round, with no source file from an earlier round | text and reading order 45 pages<br>charts 36<br>forms 36<br>math 30<br>formatting 24<br>diagrams and mixed layouts 24; this exam has no pages from the tables or the scans and handwriting categories |
 
 | Source mix | Calibration |
 |---|---|
-| generated pages and public documents, split per category: tables 50/50<br>text and reading order 30/70<br>charts 70/30<br>forms 50/50<br>math 30/70<br>scans and handwriting 40/60<br>formatting 70/30<br>diagrams and mixed layouts 50/50; no customer data and no document a miner could have received from us | before sealing, MT-Parse-1 must pass 40% to 60% of the draft exam's pages, with no category mean above 0.8 or below 0.1; the results for MT-Parse-1 and Qwen/Qwen3.5-4B are published with the arena as baselines |
+| generated pages and public documents, split per category: text and reading order 30/70<br>charts 70/30<br>forms 50/50<br>math 30/70<br>formatting 70/30<br>diagrams and mixed layouts 50/50; no customer data and no document a miner could have received from us | before sealing, MT-Parse-1 must pass 40% to 60% of the draft exam's pages, with no category mean above 0.8 or below 0.1; the results for MT-Parse-1 and Qwen/Qwen3.5-4B are published with the arena as baselines |
 
 | Release | Samples |
 |---|---|

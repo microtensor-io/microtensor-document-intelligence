@@ -215,7 +215,7 @@ scoring:
   winner_takes_all: true
   pools: [slm]
   router: brier_auroc
-  min_items: {slm: 300, system: 48}
+  min_items: {slm: 195, system: 48}
 
 harness:
   tools: []
@@ -286,7 +286,7 @@ conditions:
 
 floors: [0.8, 0.9, 0.95, 0.99]
 item_counts:
-  slm: 300
+  slm: 195
   system: 50
 item_rules:
   twins: [slm]
@@ -317,9 +317,9 @@ rules:
   - [Signed timings, "the coordinator's spot check result carries the matching rule and the time to first token and time per output token of every checked call inside its signed record; timings are never entered by hand"]
   - [Rerun, "any spot check mismatch reruns the whole transcript; outputs edited after generation are banned like a spot check failure, while hardware drift is not"]
   - [Escalation receipts, "every frontier call in a transcript needs a matching relay receipt; a transcript with an unmatched call is refused"]
-  - [Exam, "300 original pages from at least 150 unpublished files, one twin per page rendered from the same source in another way, 20 tables that run across two pages counted inside the 300, and 15% of pages not in English, spread across categories; a new exam every round, with no source file from an earlier round"]
-  - [Categories, "tables 25% · text and reading order 15% · charts 12% · forms 12% · math 10% · scans and handwriting 10% · formatting 8% · diagrams and mixed layouts 8%"]
-  - [Source mix, "generated pages and public documents, split per category: tables 50/50 · text and reading order 30/70 · charts 70/30 · forms 50/50 · math 30/70 · scans and handwriting 40/60 · formatting 70/30 · diagrams and mixed layouts 50/50; no customer data and no document a miner could have received from us"]
+  - [Exam, "195 original pages from at least 150 unpublished files, one twin per page rendered from the same source in another way, and 15% of pages not in English, spread across categories; a new exam every round, with no source file from an earlier round"]
+  - [Categories, "text and reading order 45 pages · charts 36 · forms 36 · math 30 · formatting 24 · diagrams and mixed layouts 24; this exam has no pages from the tables or the scans and handwriting categories"]
+  - [Source mix, "generated pages and public documents, split per category: text and reading order 30/70 · charts 70/30 · forms 50/50 · math 30/70 · formatting 70/30 · diagrams and mixed layouts 50/50; no customer data and no document a miner could have received from us"]
   - [Calibration, "before sealing, MT-Parse-1 must pass 40% to 60% of the draft exam's pages, with no category mean above 0.8 or below 0.1; the results for MT-Parse-1 and Qwen/Qwen3.5-4B are published with the arena as baselines"]
   - [Release, "exam inputs are released after the reveals end; the exam pages, the reference answers and the page generator are never published"]
   - [Samples, "10 pages built the same way as the exam but not used in it are published with the arena"]
