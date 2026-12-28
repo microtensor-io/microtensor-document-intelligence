@@ -1,0 +1,742 @@
+{
+ "id": "long_lists/financial_statements_10q_00532#2",
+ "image": "financial_statement.png",
+ "data_schema": {
+  "type": "object",
+  "properties": {
+   "line_items": {
+    "type": "array",
+    "description": "One record per printed amount in the financial statement tables. Values are numbers as printed in the stated units; parentheses mean negative; a dash means zero",
+    "items": {
+     "type": "object",
+     "properties": {
+      "line_item": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "period": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Column heading as printed"
+      },
+      "value": {
+       "type": [
+        "number",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "line_item",
+      "period",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "required": [
+   "line_items"
+  ],
+  "additionalProperties": false
+ },
+ "instructions": "",
+ "answer": {
+  "output": {
+   "line_items": [
+    {
+     "line_item": "Refunds to customers(1)",
+     "period": "May 31, 2025",
+     "value": 32.0
+    },
+    {
+     "line_item": "Refunds to customers(1)",
+     "period": "August 31, 2024",
+     "value": 28.2
+    },
+    {
+     "line_item": "Current deferred revenues(1)",
+     "period": "May 31, 2025",
+     "value": 20.8
+    },
+    {
+     "line_item": "Current deferred revenues(1)",
+     "period": "August 31, 2024",
+     "value": 17.4
+    },
+    {
+     "line_item": "Sales commissions",
+     "period": "May 31, 2025",
+     "value": 33.3
+    },
+    {
+     "line_item": "Sales commissions",
+     "period": "August 31, 2024",
+     "value": 35.3
+    },
+    {
+     "line_item": "Freight costs",
+     "period": "May 31, 2025",
+     "value": 27.4
+    },
+    {
+     "line_item": "Freight costs",
+     "period": "August 31, 2024",
+     "value": 18.1
+    },
+    {
+     "line_item": "Product warranty costs(2)",
+     "period": "May 31, 2025",
+     "value": 27.4
+    },
+    {
+     "line_item": "Product warranty costs(2)",
+     "period": "August 31, 2024",
+     "value": 28.4
+    },
+    {
+     "line_item": "Tax-related items(3)",
+     "period": "May 31, 2025",
+     "value": 26.6
+    },
+    {
+     "line_item": "Tax-related items(3)",
+     "period": "August 31, 2024",
+     "value": 7.1
+    },
+    {
+     "line_item": "Interest on debt(4)",
+     "period": "May 31, 2025",
+     "value": 6.9
+    },
+    {
+     "line_item": "Interest on debt(4)",
+     "period": "August 31, 2024",
+     "value": 2.3
+    },
+    {
+     "line_item": "Other",
+     "period": "May 31, 2025",
+     "value": 44.0
+    },
+    {
+     "line_item": "Other",
+     "period": "August 31, 2024",
+     "value": 34.2
+    },
+    {
+     "line_item": "Total other current liabilities",
+     "period": "May 31, 2025",
+     "value": 257.0
+    },
+    {
+     "line_item": "Total other current liabilities",
+     "period": "August 31, 2024",
+     "value": 206.3
+    }
+   ]
+  },
+  "citations": [
+   {
+    "path": "line_items[0].line_item",
+    "page": 1,
+    "bbox": [
+     0.095,
+     0.0861,
+     0.1514,
+     0.0107
+    ],
+    "quote": "Refunds to customers(1)"
+   },
+   {
+    "path": "line_items[0].period",
+    "page": 1,
+    "bbox": [
+     0.5912,
+     0.0669,
+     0.0846,
+     0.0107
+    ],
+    "quote": "May 31, 2025"
+   },
+   {
+    "path": "line_items[0].value",
+    "page": 1,
+    "bbox": [
+     0.6488,
+     0.0861,
+     0.027,
+     0.0107
+    ],
+    "quote": "32.0"
+   },
+   {
+    "path": "line_items[1].line_item",
+    "page": 1,
+    "bbox": [
+     0.095,
+     0.0861,
+     0.1514,
+     0.0107
+    ],
+    "quote": "Refunds to customers(1)"
+   },
+   {
+    "path": "line_items[1].period",
+    "page": 1,
+    "bbox": [
+     0.7995,
+     0.0669,
+     0.1055,
+     0.0107
+    ],
+    "quote": "August 31, 2024"
+   },
+   {
+    "path": "line_items[1].value",
+    "page": 1,
+    "bbox": [
+     0.878,
+     0.0861,
+     0.027,
+     0.0107
+    ],
+    "quote": "28.2"
+   },
+   {
+    "path": "line_items[2].line_item",
+    "page": 1,
+    "bbox": [
+     0.095,
+     0.1054,
+     0.1785,
+     0.0107
+    ],
+    "quote": "Current deferred revenues(1)"
+   },
+   {
+    "path": "line_items[2].period",
+    "page": 1,
+    "bbox": [
+     0.5912,
+     0.0669,
+     0.0846,
+     0.0107
+    ],
+    "quote": "May 31, 2025"
+   },
+   {
+    "path": "line_items[2].value",
+    "page": 1,
+    "bbox": [
+     0.6488,
+     0.1054,
+     0.027,
+     0.0107
+    ],
+    "quote": "20.8"
+   },
+   {
+    "path": "line_items[3].line_item",
+    "page": 1,
+    "bbox": [
+     0.095,
+     0.1054,
+     0.1785,
+     0.0107
+    ],
+    "quote": "Current deferred revenues(1)"
+   },
+   {
+    "path": "line_items[3].period",
+    "page": 1,
+    "bbox": [
+     0.7995,
+     0.0669,
+     0.1055,
+     0.0107
+    ],
+    "quote": "August 31, 2024"
+   },
+   {
+    "path": "line_items[3].value",
+    "page": 1,
+    "bbox": [
+     0.878,
+     0.1054,
+     0.027,
+     0.0107
+    ],
+    "quote": "17.4"
+   },
+   {
+    "path": "line_items[4].line_item",
+    "page": 1,
+    "bbox": [
+     0.095,
+     0.1246,
+     0.1188,
+     0.0107
+    ],
+    "quote": "Sales commissions"
+   },
+   {
+    "path": "line_items[4].period",
+    "page": 1,
+    "bbox": [
+     0.5912,
+     0.0669,
+     0.0846,
+     0.0107
+    ],
+    "quote": "May 31, 2025"
+   },
+   {
+    "path": "line_items[4].value",
+    "page": 1,
+    "bbox": [
+     0.6488,
+     0.1246,
+     0.027,
+     0.0107
+    ],
+    "quote": "33.3"
+   },
+   {
+    "path": "line_items[5].line_item",
+    "page": 1,
+    "bbox": [
+     0.095,
+     0.1246,
+     0.1188,
+     0.0107
+    ],
+    "quote": "Sales commissions"
+   },
+   {
+    "path": "line_items[5].period",
+    "page": 1,
+    "bbox": [
+     0.7995,
+     0.0669,
+     0.1055,
+     0.0107
+    ],
+    "quote": "August 31, 2024"
+   },
+   {
+    "path": "line_items[5].value",
+    "page": 1,
+    "bbox": [
+     0.878,
+     0.1246,
+     0.027,
+     0.0107
+    ],
+    "quote": "35.3"
+   },
+   {
+    "path": "line_items[6].line_item",
+    "page": 1,
+    "bbox": [
+     0.095,
+     0.1438,
+     0.0788,
+     0.0107
+    ],
+    "quote": "Freight costs"
+   },
+   {
+    "path": "line_items[6].period",
+    "page": 1,
+    "bbox": [
+     0.5912,
+     0.0669,
+     0.0846,
+     0.0107
+    ],
+    "quote": "May 31, 2025"
+   },
+   {
+    "path": "line_items[6].value",
+    "page": 1,
+    "bbox": [
+     0.6488,
+     0.1438,
+     0.027,
+     0.0107
+    ],
+    "quote": "27.4"
+   },
+   {
+    "path": "line_items[7].line_item",
+    "page": 1,
+    "bbox": [
+     0.095,
+     0.1438,
+     0.0788,
+     0.0107
+    ],
+    "quote": "Freight costs"
+   },
+   {
+    "path": "line_items[7].period",
+    "page": 1,
+    "bbox": [
+     0.7995,
+     0.0669,
+     0.1055,
+     0.0107
+    ],
+    "quote": "August 31, 2024"
+   },
+   {
+    "path": "line_items[7].value",
+    "page": 1,
+    "bbox": [
+     0.878,
+     0.1438,
+     0.027,
+     0.0107
+    ],
+    "quote": "18.1"
+   },
+   {
+    "path": "line_items[8].line_item",
+    "page": 1,
+    "bbox": [
+     0.095,
+     0.163,
+     0.1583,
+     0.0107
+    ],
+    "quote": "Product warranty costs(2)"
+   },
+   {
+    "path": "line_items[8].period",
+    "page": 1,
+    "bbox": [
+     0.5912,
+     0.0669,
+     0.0846,
+     0.0107
+    ],
+    "quote": "May 31, 2025"
+   },
+   {
+    "path": "line_items[8].value",
+    "page": 1,
+    "bbox": [
+     0.6488,
+     0.163,
+     0.027,
+     0.0107
+    ],
+    "quote": "27.4"
+   },
+   {
+    "path": "line_items[9].line_item",
+    "page": 1,
+    "bbox": [
+     0.095,
+     0.163,
+     0.1583,
+     0.0107
+    ],
+    "quote": "Product warranty costs(2)"
+   },
+   {
+    "path": "line_items[9].period",
+    "page": 1,
+    "bbox": [
+     0.7995,
+     0.0669,
+     0.1055,
+     0.0107
+    ],
+    "quote": "August 31, 2024"
+   },
+   {
+    "path": "line_items[9].value",
+    "page": 1,
+    "bbox": [
+     0.878,
+     0.163,
+     0.027,
+     0.0107
+    ],
+    "quote": "28.4"
+   },
+   {
+    "path": "line_items[10].line_item",
+    "page": 1,
+    "bbox": [
+     0.095,
+     0.1823,
+     0.1217,
+     0.0107
+    ],
+    "quote": "Tax-related items(3)"
+   },
+   {
+    "path": "line_items[10].period",
+    "page": 1,
+    "bbox": [
+     0.5912,
+     0.0669,
+     0.0846,
+     0.0107
+    ],
+    "quote": "May 31, 2025"
+   },
+   {
+    "path": "line_items[10].value",
+    "page": 1,
+    "bbox": [
+     0.6488,
+     0.1823,
+     0.027,
+     0.0107
+    ],
+    "quote": "26.6"
+   },
+   {
+    "path": "line_items[11].line_item",
+    "page": 1,
+    "bbox": [
+     0.095,
+     0.1823,
+     0.1217,
+     0.0107
+    ],
+    "quote": "Tax-related items(3)"
+   },
+   {
+    "path": "line_items[11].period",
+    "page": 1,
+    "bbox": [
+     0.7995,
+     0.0669,
+     0.1055,
+     0.0107
+    ],
+    "quote": "August 31, 2024"
+   },
+   {
+    "path": "line_items[11].value",
+    "page": 1,
+    "bbox": [
+     0.8857,
+     0.1823,
+     0.0193,
+     0.0107
+    ],
+    "quote": "7.1"
+   },
+   {
+    "path": "line_items[12].line_item",
+    "page": 1,
+    "bbox": [
+     0.095,
+     0.2015,
+     0.1131,
+     0.0107
+    ],
+    "quote": "Interest on debt(4)"
+   },
+   {
+    "path": "line_items[12].period",
+    "page": 1,
+    "bbox": [
+     0.5912,
+     0.0669,
+     0.0846,
+     0.0107
+    ],
+    "quote": "May 31, 2025"
+   },
+   {
+    "path": "line_items[12].value",
+    "page": 1,
+    "bbox": [
+     0.6566,
+     0.2015,
+     0.0193,
+     0.0107
+    ],
+    "quote": "6.9"
+   },
+   {
+    "path": "line_items[13].line_item",
+    "page": 1,
+    "bbox": [
+     0.095,
+     0.2015,
+     0.1131,
+     0.0107
+    ],
+    "quote": "Interest on debt(4)"
+   },
+   {
+    "path": "line_items[13].period",
+    "page": 1,
+    "bbox": [
+     0.7995,
+     0.0669,
+     0.1055,
+     0.0107
+    ],
+    "quote": "August 31, 2024"
+   },
+   {
+    "path": "line_items[13].value",
+    "page": 1,
+    "bbox": [
+     0.8857,
+     0.2015,
+     0.0193,
+     0.0107
+    ],
+    "quote": "2.3"
+   },
+   {
+    "path": "line_items[14].line_item",
+    "page": 1,
+    "bbox": [
+     0.095,
+     0.2207,
+     0.0347,
+     0.0107
+    ],
+    "quote": "Other"
+   },
+   {
+    "path": "line_items[14].period",
+    "page": 1,
+    "bbox": [
+     0.5912,
+     0.0669,
+     0.0846,
+     0.0107
+    ],
+    "quote": "May 31, 2025"
+   },
+   {
+    "path": "line_items[14].value",
+    "page": 1,
+    "bbox": [
+     0.6488,
+     0.2207,
+     0.027,
+     0.0107
+    ],
+    "quote": "44.0"
+   },
+   {
+    "path": "line_items[15].line_item",
+    "page": 1,
+    "bbox": [
+     0.095,
+     0.2207,
+     0.0347,
+     0.0107
+    ],
+    "quote": "Other"
+   },
+   {
+    "path": "line_items[15].period",
+    "page": 1,
+    "bbox": [
+     0.7995,
+     0.0669,
+     0.1055,
+     0.0107
+    ],
+    "quote": "August 31, 2024"
+   },
+   {
+    "path": "line_items[15].value",
+    "page": 1,
+    "bbox": [
+     0.878,
+     0.2207,
+     0.027,
+     0.0107
+    ],
+    "quote": "34.2"
+   },
+   {
+    "path": "line_items[16].line_item",
+    "page": 1,
+    "bbox": [
+     0.095,
+     0.2399,
+     0.1679,
+     0.0107
+    ],
+    "quote": "Total other current liabilities"
+   },
+   {
+    "path": "line_items[16].period",
+    "page": 1,
+    "bbox": [
+     0.5912,
+     0.0669,
+     0.0846,
+     0.0107
+    ],
+    "quote": "May 31, 2025"
+   },
+   {
+    "path": "line_items[16].value",
+    "page": 1,
+    "bbox": [
+     0.6411,
+     0.2399,
+     0.0347,
+     0.0107
+    ],
+    "quote": "257.0"
+   },
+   {
+    "path": "line_items[17].line_item",
+    "page": 1,
+    "bbox": [
+     0.095,
+     0.2399,
+     0.1679,
+     0.0107
+    ],
+    "quote": "Total other current liabilities"
+   },
+   {
+    "path": "line_items[17].period",
+    "page": 1,
+    "bbox": [
+     0.7995,
+     0.0669,
+     0.1055,
+     0.0107
+    ],
+    "quote": "August 31, 2024"
+   },
+   {
+    "path": "line_items[17].value",
+    "page": 1,
+    "bbox": [
+     0.8703,
+     0.2399,
+     0.0347,
+     0.0107
+    ],
+    "quote": "206.3"
+   }
+  ]
+ },
+ "source": "SEC EDGAR 0001144215-25-000059 https://www.sec.gov/Archives/edgar/data/1144215/000114421525000059/ayi-20250531.htm",
+ "licence": "Public information, sec.gov"
+}

@@ -1,0 +1,250 @@
+{
+ "id": "dense_forms/receipt_cord_00351#1",
+ "image": "receipt.png",
+ "data_schema": {
+  "type": "object",
+  "properties": {
+   "items": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "quantity": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "unit_price": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "price": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "name",
+      "quantity",
+      "unit_price",
+      "price"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "subtotal": {
+    "type": "object",
+    "properties": {
+     "discount": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "discount"
+    ],
+    "additionalProperties": false
+   },
+   "total": {
+    "type": "object",
+    "properties": {
+     "total": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "cash": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "change": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "total",
+     "cash",
+     "change"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "required": [
+   "items",
+   "subtotal",
+   "total"
+  ],
+  "additionalProperties": false
+ },
+ "instructions": "Write quantities and amounts as text, exactly as printed.",
+ "answer": {
+  "output": {
+   "items": [
+    {
+     "name": "Astor Stick Cokelat 40gr",
+     "quantity": "1",
+     "unit_price": "8,000",
+     "price": "8,000"
+    },
+    {
+     "name": "green tea",
+     "quantity": "1",
+     "unit_price": "8,500",
+     "price": "8,500"
+    }
+   ],
+   "subtotal": {
+    "discount": null
+   },
+   "total": {
+    "total": "16,500",
+    "cash": "50,000",
+    "change": "33,500"
+   }
+  },
+  "citations": [
+   {
+    "path": "items[0].name",
+    "page": 1,
+    "bbox": [
+     0.05,
+     0.4547,
+     0.5396,
+     0.0445
+    ],
+    "quote": "Astor Stick Cokelat 40gr"
+   },
+   {
+    "path": "items[0].quantity",
+    "page": 1,
+    "bbox": [
+     0.0938,
+     0.5008,
+     0.0229,
+     0.0336
+    ],
+    "quote": "1"
+   },
+   {
+    "path": "items[0].unit_price",
+    "page": 1,
+    "bbox": [
+     0.1802,
+     0.4977,
+     0.1292,
+     0.0437
+    ],
+    "quote": "8,000"
+   },
+   {
+    "path": "items[0].price",
+    "page": 1,
+    "bbox": [
+     0.8198,
+     0.4953,
+     0.1313,
+     0.0445
+    ],
+    "quote": "8,000"
+   },
+   {
+    "path": "items[1].name",
+    "page": 1,
+    "bbox": [
+     0.0417,
+     0.5445,
+     0.2167,
+     0.0422
+    ],
+    "quote": "green tea"
+   },
+   {
+    "path": "items[1].quantity",
+    "page": 1,
+    "bbox": [
+     0.0875,
+     0.5891,
+     0.025,
+     0.0336
+    ],
+    "quote": "1"
+   },
+   {
+    "path": "items[1].unit_price",
+    "page": 1,
+    "bbox": [
+     0.1771,
+     0.5852,
+     0.1313,
+     0.0445
+    ],
+    "quote": "8,500"
+   },
+   {
+    "path": "items[1].price",
+    "page": 1,
+    "bbox": [
+     0.824,
+     0.5828,
+     0.126,
+     0.0445
+    ],
+    "quote": "8,500"
+   },
+   {
+    "path": "total.total",
+    "page": 1,
+    "bbox": [
+     0.6698,
+     0.6687,
+     0.2802,
+     0.05
+    ],
+    "quote": "16,500"
+   },
+   {
+    "path": "total.cash",
+    "page": 1,
+    "bbox": [
+     0.8125,
+     0.7141,
+     0.1427,
+     0.0469
+    ],
+    "quote": "50,000"
+   },
+   {
+    "path": "total.change",
+    "page": 1,
+    "bbox": [
+     0.8094,
+     0.7562,
+     0.1677,
+     0.0516
+    ],
+    "quote": "33,500"
+   }
+  ]
+ },
+ "source": "CORD v2 train image 272 https://huggingface.co/datasets/naver-clova-ix/cord-v2",
+ "licence": "CC BY 4.0"
+}
