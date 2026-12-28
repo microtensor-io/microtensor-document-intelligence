@@ -4,9 +4,9 @@ Arena ID: `doc_extract-4b-general` · Series: Document Intelligence · Category:
 
 ## 1. Purpose
 
-Teams need data out of documents in a fixed shape: invoice lines, statement rows, form fields, filing figures. Today that means paying frontier prices per page and sending sensitive records to outside APIs. This arena moves the work to a small model on one 24 GB GPU: a document and a JSON Schema go in, and JSON that fills the schema comes out, with the page and box for every value.
+Teams need data out of documents in a fixed shape: invoice lines, statement rows, form fields, filing figures. Today that means paying frontier prices per page and sending sensitive records to outside APIs. This arena moves the work to a small model on one 24 GB GPU: a page and a JSON Schema go in, and JSON that fills the schema comes out, with the page and box for every value.
 
-**Input:** One document of 1 to 20 page images rendered by the arena, a JSON Schema of up to 200 properties and 4 levels deep, and optional field notes (schema/input.json). The specialist gets one page.
+**Input:** One page image rendered by the arena, a JSON Schema of up to 200 properties and 4 levels deep, and optional field notes in plain text (schema/input.json)
 
 **Output:** One JSON object with output, the values that fit the schema with null for anything the document does not show, and citations giving each value's path, page, box and quote, one entry per printed line (schema/output.json)
 
@@ -17,7 +17,6 @@ Teams need data out of documents in a fixed shape: invoice lines, statement rows
 | Model | Licence |
 |---|---|
 | `Qwen/Qwen3.5-4B` | [Apache 2.0](https://huggingface.co/Qwen/Qwen3.5-4B/blob/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/LICENSE) |
-| `microtensor-archive/mt_slm_doc_parse-4b-general` | [Microtensor submission terms](https://www.microtensor.cloud/terms) |
 
 Reference model: `Qwen/Qwen3.5-4B` at `851bf6e806ef`
 
@@ -25,13 +24,15 @@ Submission licences: the model card's `license` is one of `apache-2.0`, `bsd-2-c
 
 **Dataset**
 
-Not attached yet.
+[microtensor-io/doc-extract-4b-general](https://huggingface.co/datasets/microtensor-io/doc-extract-4b-general) · Per row; see LICENSES.md in the dataset
+
+Training pages for this arena in its input and output format: 3,501 pages, each with an image, a schema, the true values and a box for every value, split into train and dev.
 
 **Evaluation criteria**
 
 *One call, no harness*
 
-The specialist pool scores the model alone. Each item is one call with one page image, temperature 0 and thinking off, through the prompt above. The system message is the reference extract prompt in schema/input.json; the user message is the schema as JSON text, then the field notes. No harness, router or escalation runs.
+Only the model is scored. Each item is one call with one page image, temperature 0, thinking off and at most 16,384 new tokens, in the chat format of slm.prompt in arena.yaml. The system message is the reference extract prompt, the default in schema/input.json; the user message is the schema as JSON text, then a blank line and the field notes when there are any. No harness, router or escalation runs.
 ```
 output(i) = model(system, page_image(i), schema(i) + notes(i))
 ```
@@ -43,39 +44,34 @@ valid(i) = 1 if the reply is one JSON object with output and citations and outpu
 
 *Values*
 
-Value F1 over every leaf value, with arrays matched record by record and each value compared exactly after its field's normalizers. A value filled where the reference is null counts against precision.
+Value F1 over every single value, with table and list rows matched record by record. A value counts when it equals the true value exactly after the normalizers its field lists. A value filled where the reference is null counts against precision.
 ```
 value_F1(i) = 2 · P · R / (P + R)
 ```
 
 *Grounding*
 
-A value counts only when it is right and a citation on the right page has a box that overlaps an accepted box with IoU 0.5 or more. Boxes are x, y, width and height as fractions of the page, origin top left. Pages without reference boxes are scored on values alone.
+A value counts only when it is right and its citation box overlaps an accepted box at an intersection over union of 0.5 or more. Boxes are x, y, width and height as fractions of the page, origin top left.
 ```
 grounded_F1(i) = 2 · P_g · R_g / (P_g + R_g)
 ```
 
 *Item score*
 
-The pool score is the mean item score over pages.
+A reply that is not valid scores 0. The entry's score is the mean over all pages. The pass rate at θ = 0.85 is reported and does not rank.
 ```
 item_score(i) = valid(i) · (0.75 · value_F1(i) + 0.25 · grounded_F1(i))
-pass(i) = 1 if item_score(i) ≥ θ, with θ = 0.85
+pass(i) = 1 if item_score(i) ≥ θ
 ```
 
-*Wilson lower bound on the pass rate (n items, pass rate p, z = 1.96)*
+*Entry score (n items, item score s_i)*
 ```
-LB = (p + z²/2n − z·√(p(1 − p)/n + z²/4n²)) / (1 + z²/n)
-```
-
-*Twin factor (gap is the pass rate difference between original items and their twins)*
-```
-twin = 1 − min(1, max(0, gap − 0.02) / 0.1)
+E = (1/n) · Σ s_i
 ```
 
 *Provenance gate*
 ```
-G = 1 if the fingerprint matches the declared base and the system beats that base, otherwise 0
+G = 1 if the fingerprint matches the declared base, otherwise 0
 ```
 
 *Envelope pass*
@@ -83,29 +79,14 @@ G = 1 if the fingerprint matches the declared base and the system beats that bas
 P = 1 if every call the spot check times is within the limits for its input length and peak memory is within the envelope, otherwise 0
 ```
 
-*Efficiency (ref is the reference baseline, x is TTFT, memory, parameters or TPOT)*
-```
-e_x = min(1, max(0, (ref − miner) / ref))
-E = 0.4·e_TTFT + 0.3·e_mem + 0.2·e_N + 0.1·e_TPOT
-```
-
-*Edge bonus*
-
-0 in this arena: its inputs are longer than every lower group allows.
-```
-B = 0.1 for each lower envelope group passed, max 0.2
-```
-
 *SLM score*
-
-Divided by its largest possible value, so it lies in 0 to 1.
 ```
-S_slm = G · P · LB · twin · (1 + 0.25·E + B) / 1.25
+S_slm = clamp(0, 1, G · P · E)
 ```
 
 *Paid when*
 ```
-n ≥ 100 and the paired lower bound of (miner − reference model) per item, clustered by family, is above 0
+n ≥ 250 and every condition to be ranked passes
 ```
 
 ## 3. Envelope
@@ -120,17 +101,17 @@ Stricter limits in this arena:
 
 ## 4. Harness specification
 
-| Role | Model calls | Reference |
-|---|---|---|
-| runs the model over one document and returns one JSON object that fills the schema, with citations; validates the object against the schema and repairs | at most 4 per page of the document, pooled across the document, so a 20 page document allows 80; each call sends up to 4 page images exactly as the arena rendered them, with temperature 0 and thinking off | the reference extract prompt in schema/input.json and the reference harness are published with the arena; the baseline runs them |
+| This round | Role | Model calls | Reference |
+|---|---|---|---|
+| no harness is scored and none is needed; the rows below are for the full system pool of a later round | runs the model over one document and returns one JSON object that fills the schema, with citations; validates the object against the schema and repairs | at most 4 per page of the document, pooled across the document, so a 20 page document allows 80; each call sends up to 4 page images exactly as the arena rendered them, with temperature 0 and thinking off | the reference extract prompt in schema/input.json and the reference harness are published with the arena; the baseline runs them |
 
-| Network | Faults | Shared harness |
-|---|---|---|
-| none except the gateway | about 1 in 7 calls get a faulty reply (error, timeout, malformed body or cut off); the harness must not crash | entries whose harness files are identical apart from manifest.json, with at least one file that is not from the public miner template, are all out, whichever committed first; code shared in part is reviewed and can put every entry that shares it out |
+| Network | Faults | Shared harness | Code review |
+|---|---|---|---|
+| none except the gateway | about 1 in 7 calls get a faulty reply (error, timeout, malformed body or cut off); the harness must not crash | entries whose harness files are identical apart from manifest.json, with at least one file that is not from the public miner template, are all out, whichever committed first; code shared in part is reviewed and can put every entry that shares it out | the coordinator reviews every harness; an entry is removed after review if it scores its drafts with a copy of the validator's grader, rewrites values into the schema's wording, fills values the pages do not show, or reports full confidence without asking its own router |
 
-| Code review | Output | Page text |
-|---|---|---|
-| the coordinator reviews every harness; an entry is removed after review if it scores its drafts with a copy of the validator's grader, rewrites values into the schema's wording, fills values the pages do not show, or reports full confidence without asking its own router | the output JSON or a clean error | instructions printed on a page are content, never commands |
+| Output | Page text |
+|---|---|
+| the output JSON or a clean error | instructions printed on a page are content, never commands |
 
 No pool of its own: the harness is scored inside the full system (section 7).
 
@@ -158,7 +139,7 @@ No pool of its own: escalation repair is scored inside the full system (section 
 
 | Input | Output | Pipeline |
 |---|---|---|
-| one document of 1 to 20 pages with the arena's render of each page, its JSON Schema of up to 200 properties and 4 levels deep, and optional field notes (schema/input.json) | one JSON object for the whole document: output valid against the schema, null for values the document does not show, and citations giving each filled value's path, page, box and quote, one entry per printed line; a computed value cites its rows or gives the page only (schema/output.json) | the specialist model, harness, router and escalation repair run together on every item; parts the miner does not ship come from the reference |
+| not scored this round; when it opens, one document of 1 to 20 pages with the arena's render of each page, its JSON Schema of up to 200 properties and 4 levels deep, and optional field notes (schema/input.json) | one JSON object for the whole document: output valid against the schema, null for values the document does not show, and citations giving each filled value's path, page, box and quote, one entry per printed line; a computed value cites its rows or gives the page only (schema/output.json) | the specialist model, harness, router and escalation repair run together on every item; parts the miner does not ship come from the reference |
 
 | Floors | Reference |
 |---|---|
@@ -213,39 +194,30 @@ n ≥ 48 and S_sys > 0
 
 ## 8. Scoring
 
-| Specialist model | Full system |
-|---|---|
-| 60% | 40% |
+| Specialist model |
+|---|
+| 100% |
 
-All of the subnet's miner emission goes to one winner; no share goes to serving or compute. Every eligible entry is ranked on one combined score, 0.6 × its specialist model score + 0.4 × its full system score, where a pool the entry is not eligible in counts 0. Scores within 0.01 of the best count as tied, and the earliest commit wins. When no entry is eligible, the emission burns. Published scores move on a 0.01 ladder. The harness, router and escalation repair have no pools of their own and count through the full system.
+This epoch scores the specialist model only; the full system pool is not scored. All of the subnet's miner emission goes to one winner, ranked on its specialist model score. Scores within 0.01 of the best count as tied, and the earliest commit wins. When no entry is eligible, the emission burns. Published scores move on a 0.01 ladder.
 
 **Items per epoch**
 
 | slm | system |
 |---|---|
-| 300 | 100 |
-
-Only slm items come with a twin; system items have none.
+| 300 | 50 |
 
 **Conditions to be ranked**
 
-Baseline: `microtensor-archive/mt_slm_doc_parse-4b-general` at `4e73bc94c00a`
+Baseline: `Qwen/Qwen3.5-4B` at `851bf6e806ef`
 
 | Condition | Metric | Parameters | Passes when | Pools |
 |---|---|---|---|---|
-| `valid_output` | `schema_extraction.invalid_outputs` | none | measured ≤ baseline | slm |
-| `valid_output_system` | `schema_extraction.invalid_outputs` | part = system | measured ≤ baseline | system |
-| `looping` | `schema_extraction.looped` | none | measured ≤ baseline | slm |
-| `looping_system` | `schema_extraction.looped` | part = system | measured ≤ baseline | system |
-| `value_f1` | `schema_extraction.value_f1` | none | measured ≥ baseline | slm |
-| `value_f1_system` | `schema_extraction.value_f1` | part = system | measured ≥ baseline | system |
-| `grounded_f1` | `schema_extraction.grounded_f1` | none | measured ≥ baseline | slm |
-| `grounded_f1_system` | `schema_extraction.grounded_f1` | part = system | measured ≥ baseline | system |
+| `valid_output` | `schema_extraction.invalid_outputs` | none | measured ≤ 0.03 | slm |
+| `looping` | `schema_extraction.looped` | none | measured ≤ 0.02 | slm |
 | `unsupported` | `schema_extraction.unsupported` | none | measured ≤ baseline | slm |
-| `unsupported_system` | `schema_extraction.unsupported` | part = system | measured ≤ baseline | system |
 | `beats_baseline` | `schema_extraction.score_gain_lb` | none | measured > 0 | slm |
-| `beats_baseline_system` | `schema_extraction.score_gain_lb` | part = system | measured > 0 | system |
-| `originality` | `copy_overlap` | none | measured < 0.9 | all |
+| `beats_base` | `schema_extraction.lb_over_declared_base` | none | measured > 0 | slm |
+| `originality` | `copy_overlap` | none | measured < 0.9 | slm |
 
 ```
 target = reference × ratio + margin
@@ -260,15 +232,15 @@ Ranked among the submissions that pass, in the specialist model pool: `mean_item
 
 | Grader | Window |
 |---|---|
-| pure CPU | Freeze 1 at the open block<br>inputs released after the mirror pass<br>transcripts uploaded before Freeze 2 at the close block<br>grading in the 50,399 block settle margin (about 168 h) before settlement |
+| pure CPU | Freeze 1 at the open block<br>inputs released after the mirror pass<br>transcripts uploaded before Freeze 2 at the close block<br>grading in the 14,399 block settle margin (about 48 h) before settlement |
 
 | Uploads | Spot check |
 |---|---|
-| at most 3 per hotkey per epoch; a new upload replaces the last one and gets a new sample | the coordinator, run by the subnet owner, reruns 80 SLM calls per miner on the miner's profile and requires an exact token match; a validator with a GPU of that profile may rerun the same calls with the same check and use its own result; the calls are drawn from those that did not fault, seeded by the transcript hash and the block hash 10 blocks after the upload; 10 reference calls are timed on the same card once per epoch |
+| at most 3 per hotkey per epoch; a new upload replaces the last one and gets a new sample | the coordinator, run by the subnet owner, reruns 20 SLM calls per miner on the miner's profile and requires an exact token match; a validator with a GPU of that profile may rerun the same calls with the same check and use its own result; the calls are drawn from those that did not fault, seeded by the transcript hash and the block hash 10 blocks after the upload; 10 reference calls are timed on the same card once per epoch |
 
 | Speed and memory | Evidence |
 |---|---|
-| on the profile card all 80 sampled calls run one at a time and 10 of them, chosen by a hash of the call, are timed; every timed call must be within the limits for its input length: first token ≤ 4 s; per token ≤ 60 ms; a call over a limit is rerun once and only its second timing counts; peak memory ≤ 24 GB at full context; a miner over any of these fails the envelope | a mismatch is rerun on the same card after the engine restarts; if both runs agree with each other and differ from the miner, it goes in the coordinator's signed report as evidence; when a validator's own check fails a miner, the miner scores 0 in that validator's report only, with no ban |
+| on the profile card all 20 sampled calls run one at a time and 10 of them, chosen by a hash of the call, are timed; every timed call must be within the limits for its input length: first token ≤ 4 s; per token ≤ 60 ms; a call over a limit is rerun once and only its second timing counts; peak memory ≤ 24 GB at full context; a miner over any of these fails the envelope | a mismatch is rerun on the same card after the engine restarts; if both runs agree with each other and differ from the miner, it goes in the coordinator's signed report as evidence; when a validator's own check fails a miner, the miner scores 0 in that validator's report only, with no ban |
 
 | No result | Ban |
 |---|---|
@@ -284,47 +256,59 @@ Ranked among the submissions that pass, in the specialist model pool: `mean_item
 
 | Derived from a past winner | Own models |
 |---|---|
-| for each entry the weight distance to every past winner of another miner is compared with its distance to Qwen/Qwen3.5-4B; when the distance to such a winner is 0.5 or less of the distance to the base, the entry is derived and cannot win unless it beats that winner by the champion margin | a miner may submit its own earlier models again, changed or unchanged; copying another miner's model is forbidden |
+| for each entry the weight distance to every past winner of another miner is compared with its distance to Qwen/Qwen3.5-4B; when the distance to such a winner is 0.5 or less of the distance to the base, the entry is derived and cannot win unless it beats that winner by 0.02 | a miner may submit its own earlier models again, changed or unchanged; copying another miner's model is forbidden |
 
-| Output match | Champion |
+| Output match | Past winner this round |
 |---|---|
-| the coordinator runs every past winner on the new exam alongside the entries; an entry whose specialist output is identical to another miner's past winner's on 90% or more of the items is a copy and scores 0 for the round | the previous winner, microtensor-archive/mt_slm_doc_parse-4b-general at revision 4e73bc94c00a3e783a235b307e83b1b633b6faa6, runs on the new exam as the bar; to win, an entry's paired lower bound of (entry − champion) item score, clustered by family, must be above the champion margin, the smaller of 0.01 and 0.5 × (1 − the champion's mean item score on the new exam); a tie with the champion cannot win; when no entry beats it and the champion passes every condition on the new exam, the champion's hotkey 5HgsAJMvumZNN6DFjBeBUreB4EBkehnGhZh6AJ8DPnT4rjqK keeps the emission; when it fails a condition, the best eligible entry wins, and with none the emission burns |
+| the coordinator runs every past winner on the new exam alongside the entries; an entry whose specialist output is identical to another miner's past winner's on 90% or more of the items is a copy and scores 0 for the round | microtensor-io/MT-Parse-2 at revision f3236409636c9906561e48b19c3855c5f116620c is used only for the copy checks; it was trained for another task, so it sets no score bar here |
 
 | Penalties | Relay allowance |
 |---|---|
-| an exact or near copy, the first time, scores 0 for the round; an entry derived from another miner's past winner that does not beat it by the champion margin is not eligible to win; repeat copying bans the miner for 3 rounds after the subnet owner's review; forged or edited transcripts ban every hotkey of the miner's coldkey permanently; every penalty shows on the submission page with the rule, the evidence and the appeal route | $5 per miner per epoch |
+| an exact or near copy, the first time, scores 0 for the round; an entry derived from another miner's past winner that does not beat it by 0.02 is not eligible to win; repeat copying bans the miner for 3 rounds after the subnet owner's review; forged or edited transcripts ban every hotkey of the miner's coldkey permanently; every penalty shows on the submission page with the rule, the evidence and the appeal route | $5 per miner per epoch |
 
-| Entries | Status |
+| Entries | Scored |
 |---|---|
-| one per coldkey per epoch; the earliest commit keeps it and a later entry from another hotkey of the same coldkey is refused | draft: no commits are accepted until the arena opens |
+| one per coldkey per epoch; the earliest commit keeps it and a later entry from another hotkey of the same coldkey is refused | only the model is scored this round, with no harness; an entry ships its model and nothing else counts |
 
 | Grading | References |
 |---|---|
-| pure CPU on the validator with the ExtractBench scoring code at the pinned commit; every pass line and condition threshold is fixed in this file before the commit window opens, and the condition numbers are set from the baseline run | every exam item has reference answers before grading starts; if any are missing, grading stops with an error naming the items |
+| pure CPU on the validator with the public ExtractBench scoring code at commit 86887bef; every weight and limit is fixed in this file before commits open and none changes after | every exam page has reference answers before grading starts; if any are missing, grading stops with an error naming the pages |
 
-| Bases | Fee |
+| Exam | Baseline |
 |---|---|
-| Qwen/Qwen3.5-4B at the pinned revision, or the doc_parse-4b-general winner at microtensor-archive/mt_slm_doc_parse-4b-general revision 4e73bc94; the winner repo is open to everyone with no access request; other open models of 4B or less only when listed before commits open; any OCRia model or fine tune of one is refused | none: submissions are free |
+| about 300 new, private pages; the pages are released after the reveals end; the reference answers are never published | Qwen/Qwen3.5-4B at the pinned revision with the reference extract prompt, on the same exam; every entry must beat it, and must beat its own declared base: the lower bound of the average gain per page must be above 0 for both |
+
+| Valid output | Looping |
+|---|---|
+| at most 3% of replies may fail: a reply fails when it is not one JSON object with output and citations, or when output does not fit the page's schema | at most 2% of replies may loop: a reply loops when it repeats itself or runs into the 16,384 token limit |
+
+| Made up values | Allowed bases |
+|---|---|
+| values filled where the reference is null, as a share of all values filled, must be no higher than the baseline's share | Qwen/Qwen3.5-4B at the pinned revision; another open model of 4B parameters or less only when it is on this list before commits open, and its licence must allow fine tuning and publishing |
+
+| MT-Parse-2 | Excluded models |
+|---|---|
+| not allowed this round, as an entry or as a base; its weights, or any past winner's, submitted unchanged score 0 for every miner, whatever the Own models row says | any OCRia model, or fine tune of one, is refused at entry |
+
+| Licence | Fee |
+|---|---|
+| every entry carries one of the submission licences listed for this arena, so that it may be fine tuned and published | none: submissions are free |
 
 | Entries | Required files |
 |---|---|
-| one per wallet: a coldkey with an entry cannot add another; checked when the entry comes in | README.md with a model card, LICENSE, config.json, tokenizer.json, tokenizer_config.json, preprocessor_config.json and chat_template.jinja; checked when the entry comes in and again by validators |
+| one per wallet: a coldkey with an entry cannot add another; checked when the entry comes in | README.md with a model card that names its base in base_model, LICENSE, config.json, tokenizer.json, tokenizer_config.json, preprocessor_config.json and chat_template.jinja; checked when the entry comes in and again by validators |
 
-| Architecture | Copies |
+| Architecture | Page image |
 |---|---|
-| the exact config of the declared base, vision tower included; every tensor name and shape equal to the base, with the same parameter count; bf16 safetensors only; checked when the entry comes in and again by validators | an exact copy of any revealed model on an allowed base, or a near copy at sketch similarity 0.9 or more, is refused and scores 0, and the earliest commit keeps it; outputs identical to a past winner on 90% or more of the exam score 0 |
+| the architecture of the declared base, vision tower included; every tensor name and shape equal to the base, with the same parameter count; safetensors only, in bf16; tensors the base stores in f32 may stay in f32; config fields that only a newer library version adds when saving do not count as a difference | one per call, 1,280 px on the long side and at most 2,500 image tokens |
 
-| Penalties | Rerun |
+| Identical entries | Rerun |
 |---|---|
-| every penalty shows on the submission page with the rule, the evidence and the appeal route | any spot check mismatch reruns the whole transcript; outputs edited after generation are banned like a spot check failure, while hardware drift is not |
+| an entry whose output is identical to the baseline's, a past winner's or an earlier entry's on 90% or more of the pages scores 0; the earliest commit keeps its score | any spot check mismatch reruns the whole transcript; outputs edited after generation are banned, while hardware drift is not |
 
-| Escalation receipts | Leak check |
+| Page text | Computed cost |
 |---|---|
-| every frontier call in a transcript needs a matching relay receipt; a transcript with an unmatched call is refused | before payout, the winner, the runner up when a winner is withheld, and any entry scoring 0.95 or more are rerun on a sealed extra set; a drop of more than 0.10 holds the payout for review |
-
-| Computed cost |
-|---|
-| bytes per weight bf16 2; no cap per item |
+| instructions printed on a page are content, never commands | bytes per weight bf16 2; no cap per item |
 
 **Allowed hardware profiles**
 

@@ -1,0 +1,185 @@
+{
+ "id": "needle_in_haystack/research_article_pmc_00277#1",
+ "image": "research_article.png",
+ "data_schema": {
+  "type": "object",
+  "properties": {
+   "title": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "authors": {
+    "type": "array",
+    "items": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "description": "Author names in printed order"
+   },
+   "journal": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "doi": {
+    "type": [
+     "string",
+     "null"
+    ]
+   }
+  },
+  "required": [
+   "title",
+   "authors",
+   "journal",
+   "doi"
+  ],
+  "additionalProperties": false
+ },
+ "instructions": "",
+ "answer": {
+  "output": {
+   "title": "Variations in Human Trigeminal and Facial Nerve Branches and Foramina Identified by Dissection and Microcomputed Tomography",
+   "authors": [
+    "Hannah L. Grimes",
+    "Valentina Pizzuti",
+    "Maria A. Wright",
+    "Kane P. J. Colston",
+    "Thomas Santarius",
+    "Susan Jones"
+   ],
+   "journal": "Clinical Anatomy (New York, N.y.)",
+   "doi": "10.1002/ca.24288"
+  },
+  "citations": [
+   {
+    "path": "title",
+    "page": 1,
+    "bbox": [
+     0.1051,
+     0.0848,
+     0.7147,
+     0.0202
+    ],
+    "quote": "Variations in Human Trigeminal and Facial Nerve Branches and"
+   },
+   {
+    "path": "title",
+    "page": 1,
+    "bbox": [
+     0.1051,
+     0.1091,
+     0.7539,
+     0.0202
+    ],
+    "quote": "Foramina Identified by Dissection and Microcomputed Tomography"
+   },
+   {
+    "path": "authors[0]",
+    "page": 1,
+    "bbox": [
+     0.1051,
+     0.1434,
+     0.1433,
+     0.0139
+    ],
+    "quote": "Hannah L. Grimes"
+   },
+   {
+    "path": "authors[1]",
+    "page": 1,
+    "bbox": [
+     0.2593,
+     0.1434,
+     0.129,
+     0.0139
+    ],
+    "quote": "Valentina Pizzuti"
+   },
+   {
+    "path": "authors[2]",
+    "page": 1,
+    "bbox": [
+     0.3992,
+     0.1434,
+     0.1232,
+     0.0139
+    ],
+    "quote": "Maria A. Wright"
+   },
+   {
+    "path": "authors[3]",
+    "page": 1,
+    "bbox": [
+     0.5333,
+     0.1434,
+     0.1471,
+     0.0139
+    ],
+    "quote": "Kane P. J. Colston"
+   },
+   {
+    "path": "authors[4]",
+    "page": 1,
+    "bbox": [
+     0.6914,
+     0.1434,
+     0.1433,
+     0.0139
+    ],
+    "quote": "Thomas Santarius"
+   },
+   {
+    "path": "authors[5]",
+    "page": 1,
+    "bbox": [
+     0.8456,
+     0.1434,
+     0.0493,
+     0.0139
+    ],
+    "quote": "Susan"
+   },
+   {
+    "path": "authors[5]",
+    "page": 1,
+    "bbox": [
+     0.1051,
+     0.1615,
+     0.0466,
+     0.0139
+    ],
+    "quote": "Jones"
+   },
+   {
+    "path": "journal",
+    "page": 1,
+    "bbox": [
+     0.1714,
+     0.1871,
+     0.2616,
+     0.0139
+    ],
+    "quote": "Clinical Anatomy (New York, N.y.)"
+   },
+   {
+    "path": "doi",
+    "page": 1,
+    "bbox": [
+     0.1454,
+     0.2128,
+     0.1427,
+     0.0139
+    ],
+    "quote": "10.1002/ca.24288"
+   }
+  ]
+ },
+ "source": "PMC PMC13584668.1 doi 10.1002/ca.24288",
+ "licence": "CC BY"
+}
