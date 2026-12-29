@@ -242,7 +242,7 @@ rules:
   - [Baseline, "Qwen/Qwen3.5-4B at the pinned revision with the reference extract prompt, on the same exam; every entry must beat it, and must beat its own declared base: the lower bound of the average gain per page must be above 0 for both"]
   - [Valid output, "at most 3% of replies may fail: a reply fails when it is not one JSON object with output and citations, or when output does not fit the page's schema"]
   - [Looping, "at most 2% of replies may loop: a reply loops when it repeats itself or runs into the 16,384 token limit"]
-  - [Made up values, "values filled where the reference is null, as a share of all values filled, must be no higher than the baseline's share"]
+  - [Made up values, "values filled where the reference is null, as a share of all values filled, must be no higher than the baseline's share; for this check only, code fences around the baseline's replies are removed before counting (corrected after commits opened, the same for every entry)"]
   - [Allowed bases, "Qwen/Qwen3.5-4B at the pinned revision; another open model of 4B parameters or less only when it is on this list before commits open, and its licence must allow fine tuning and publishing"]
   - [MT-Parse-2, "not allowed this round, as an entry or as a base; its weights, or any past winner's, submitted unchanged score 0 for every miner, whatever the Own models row says"]
   - [Excluded models, "any OCRia model, or fine tune of one, is refused at entry"]

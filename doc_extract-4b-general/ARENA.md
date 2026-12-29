@@ -284,7 +284,7 @@ Ranked among the submissions that pass, in the specialist model pool: `mean_item
 
 | Made up values | Allowed bases |
 |---|---|
-| values filled where the reference is null, as a share of all values filled, must be no higher than the baseline's share | Qwen/Qwen3.5-4B at the pinned revision; another open model of 4B parameters or less only when it is on this list before commits open, and its licence must allow fine tuning and publishing |
+| values filled where the reference is null, as a share of all values filled, must be no higher than the baseline's share; for this check only, code fences around the baseline's replies are removed before counting (corrected after commits opened, the same for every entry) | Qwen/Qwen3.5-4B at the pinned revision; another open model of 4B parameters or less only when it is on this list before commits open, and its licence must allow fine tuning and publishing |
 
 | MT-Parse-2 | Excluded models |
 |---|---|
